@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
 :root{color-scheme:light dark;--panel:light-dark(rgba(246,249,249,.95),rgba(9,22,30,.92));--card:light-dark(#fff,#132c37);--ink:light-dark(#13222a,#e8eef0);--mut:light-dark(#53646c,#9fb3ba);--blue:light-dark(#1d6270,#7fd3d2);--red:light-dark(#c3344a,#ff7d8c);--line:light-dark(#d9e3e4,#24414c);--grid:light-dark(#eaf1f1,#183540);--hl:light-dark(#ece2ff,#3b2d58);--moon:#f4eee0;--night:#0b130f}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--panel:rgba(8,18,16,.66);--card:rgba(13,28,26,.84);--ink:#eef1ea;--mut:#b9c6bf;--blue:#8fd3cb;--red:#ff8f8f;--line:rgba(233,201,122,.24);--grid:rgba(255,255,255,.08);--hl:rgba(233,201,122,.3);--gold:#ecd08a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--night);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.08;margin:0}
@@ -39,44 +39,51 @@ label{font-size:14px;color:var(--mut);display:grid;gap:4px}
 <body>
 
 <style>
-#bg{position:fixed;inset:0;z-index:-3;background:#0b130f url(img/ophelia.jpg) 18% 22%/cover no-repeat}
-#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,13,11,.25) 0%,rgba(7,13,11,.1) 26%,rgba(7,13,11,.55) 52%,rgba(7,13,11,.9) 100%),linear-gradient(90deg,rgba(7,13,11,.55),transparent 18%,transparent 82%,rgba(7,13,11,.55))}
-#deco{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;color:#f4eee0;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600}
-#deco .f{position:absolute;white-space:nowrap;opacity:.42;transform:rotate(var(--r));text-shadow:0 1px 10px rgba(0,0,0,.7);animation:fl 16s ease-in-out infinite alternate}
-#deco .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.8em;line-height:1.1}
-#deco .fr span:first-child{border-bottom:1px solid currentColor}
-#deco sub,#deco sup{font-size:.6em}
-#deco svg{position:absolute;opacity:.3;stroke:#f4eee0;fill:none;stroke-width:1.4}
-#deco .q{position:absolute;width:15%;max-width:230px;font-size:17px;line-height:1.3;opacity:.62;white-space:normal;text-shadow:0 1px 10px rgba(0,0,0,.8)}
-#deco .q b{display:block;font-family:Caveat,cursive;font-style:normal;font-weight:600;font-size:16px;opacity:.85;margin-top:4px}
+#bg{position:fixed;inset:0;z-index:-3;background:#0b130f url(img/ophelia-2.jpg) 30% 40%/cover no-repeat}
+#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,12,10,.2) 0%,rgba(6,12,10,.05) 30%,rgba(6,12,10,.35) 55%,rgba(6,12,10,.65) 100%),linear-gradient(270deg,rgba(6,12,10,.55),transparent 45%)}
+@media(max-width:899px){#bg{background-position:30% 0}#deco .f{display:none}}
+#deco{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;color:var(--gold);font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600}
+#deco .f{position:absolute;white-space:nowrap;opacity:.5;transform:rotate(var(--r));text-shadow:0 1px 10px rgba(0,0,0,.8);animation:fl 16s ease-in-out infinite alternate}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.8em;line-height:1.1}
+.fr span:first-child{border-bottom:1px solid currentColor}
+#deco sub,#deco sup,#ribbon sub,#ribbon sup{font-size:.6em}
 @keyframes fl{from{translate:0 -6px}to{translate:0 8px}}
-@media(max-width:1300px){#deco .L,#deco .R,#deco svg{display:none}}
-@media(max-width:1659px){#deco .q{display:none}}
-#deco .q{width:calc((100vw - 1240px)/2 - 36px)}
+.col{position:absolute;top:0;bottom:0;width:calc((100vw - 1240px)/2 - 28px);overflow:hidden;display:none;mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+.col.l{left:10px}.col.r{right:10px;text-align:end}
+.col .tr{animation:up 150s linear infinite}
+.col.r .tr{animation-duration:180s}
+.col .it{padding:26px 6px;text-shadow:0 1px 10px rgba(0,0,0,.85)}
+.col .fx{font-size:25px;opacity:.75;white-space:nowrap}
+.col .qt{font-size:18px;line-height:1.3;opacity:.85}
+.col .qt b{display:block;font-family:Caveat,cursive;font-style:normal;font-size:17px;margin-top:4px;opacity:.85}
+.col .orn{text-align:center;opacity:.45;font-style:normal;letter-spacing:.4em}
+@keyframes up{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@media(min-width:1560px){.col{display:block}}
 </style>
 <div id="bg" aria-hidden="true"></div>
-<div id="deco" aria-hidden="true"><div class="f H" style="left:3%;top:9%;font-size:30px;--r:-6deg;animation-delay:-0.0s">e<sup>iπ</sup> + 1 = 0</div><div class="f L" style="left:2%;top:26%;font-size:24px;--r:4deg;animation-delay:-1.7s">a² + b² = c²</div><div class="f L" style="left:5%;top:34%;font-size:26px;--r:-3deg;animation-delay:-3.4s">F = m · a</div><div class="f L" style="left:1%;top:58%;font-size:20px;--r:2deg;animation-delay:-5.1s">f′(x) = lim<sub>h→0</sub> <span class=fr><span>f(x+h) − f(x)</span><span>h</span></span></div><div class="f L" style="left:2%;top:67%;font-size:21px;--r:-4deg;animation-delay:-6.8s">∫<sub>a</sub><sup>b</sup> f(x) dx = F(b) − F(a)</div><div class="f L" style="left:2%;top:93%;font-size:20px;--r:-2deg;animation-delay:-10.2s">sin²x + cos²x = 1</div><div class="f L" style="left:9%;top:16%;font-size:32px;--r:5deg;animation-delay:-11.9s">E = mc²</div><div class="f R" style="left:87%;top:30%;font-size:22px;--r:-4deg;animation-delay:-13.6s">Δ = b² − 4ac</div><div class="f R" style="left:88%;top:37%;font-size:22px;--r:3deg;animation-delay:-15.3s">x = <span class=fr><span>−b ± √Δ</span><span>2a</span></span></div><div class="f R" style="left:86%;top:58%;font-size:22px;--r:-3deg;animation-delay:-17.0s">F = G <span class=fr><span>m₁m₂</span><span>r²</span></span></div><div class="f R" style="left:87%;top:67%;font-size:21px;--r:4deg;animation-delay:-18.7s">iħ ∂ψ/∂t = Ĥψ</div><div class="f R" style="left:90%;top:76%;font-size:22px;--r:-5deg;animation-delay:-20.4s">φ = <span class=fr><span>1 + √5</span><span>2</span></span></div><div class="f R" style="left:88%;top:93%;font-size:22px;--r:3deg;animation-delay:-22.1s">λ = h / p</div><div class="f H" style="left:58%;top:4%;font-size:20px;--r:-3deg;animation-delay:-23.8s">n = m / M</div><div class="f H" style="left:30%;top:6%;font-size:19px;--r:3deg;animation-delay:-25.5s">∇ · E = ρ / ε₀</div>
-  <svg style="left:1%;top:75%;width:130px" viewBox="0 0 150 150"><circle cx="75" cy="75" r="60"/><path d="M15 75 L120 40 L105 120 Z"/><path d="M15 75 H135 M75 15 V135" stroke-dasharray="3 5"/><path d="M33 68 A20 20 0 0 1 35 82"/></svg>
-  <svg style="right:1%;top:15%;width:150px" viewBox="0 0 170 110"><path d="M5 55 C20 10 35 10 50 55 S80 100 95 55 S125 10 140 55 S160 90 165 70"/><path d="M5 55 H168 M5 5 V105" stroke-dasharray="3 5"/></svg>
-  <svg style="right:3%;top:81%;width:120px" viewBox="0 0 140 90"><path d="M85 45 a5 5 0 0 1 -5 5 a10 10 0 0 1 -10 -10 a15 15 0 0 1 15 -15 a25 25 0 0 1 25 25 a40 40 0 0 1 -40 40 a65 65 0 0 1 -65 -65"/><rect x="5" y="5" width="130" height="80" stroke-dasharray="2 4"/></svg>
-  <div class="q" id="ql" style="left:1.5%;top:43%"></div>
-  <div class="q" id="qr" style="right:1.5%;top:44%;text-align:end"></div>
+<div id="deco" aria-hidden="true"><div class="f" style="left:16%;top:4%;font-size:28px;--r:-6deg;animation-delay:-0.0s">e<sup>iπ</sup> + 1 = 0</div><div class="f" style="left:27%;top:5%;font-size:18px;--r:3deg;animation-delay:-2.3s">∇ · E = ρ / ε₀</div><div class="f" style="left:76%;top:7%;font-size:19px;--r:-3deg;animation-delay:-4.6s">n = m / M</div><div class="f" style="left:70%;top:24%;font-size:20px;--r:4deg;animation-delay:-6.9s">a² + b² = c²</div>
+  <div class="col l"><div class="tr" id="colL"></div></div>
+  <div class="col r"><div class="tr" id="colR"></div></div>
 </div>
 
 <style>
 body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header>.wrap{width:100%}
 header{color:var(--moon);min-height:clamp(280px,44vh,440px);display:flex;flex-direction:column;justify-content:space-between}
-.top{display:flex;align-items:start;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:18px}
-.top h1{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:700;font-size:clamp(44px,8vw,72px);letter-spacing:-.01em;line-height:1;text-shadow:0 2px 18px rgba(0,0,0,.5)}
-.soz{max-width:44ch;margin:14px 0 0;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600;font-size:clamp(19px,2.4vw,24px);line-height:1.3;text-shadow:0 1px 12px rgba(0,0,0,.85);transition:opacity .6s}
-.soz b{display:block;font-family:Caveat,cursive;font-style:normal;font-size:.95em;opacity:.85;margin-top:2px}
+.top{position:relative;display:flex;justify-content:center;text-align:center;padding-top:clamp(18px,4vh,40px)}
+.top>div{display:flex;flex-direction:column;align-items:center}
+.top h1{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:700;font-size:clamp(56px,10vw,104px);letter-spacing:-.01em;line-height:.95;color:#fbf3dc;text-shadow:0 2px 24px rgba(0,0,0,.65),0 0 42px rgba(236,208,138,.35)}
+.orn{display:flex;align-items:center;gap:12px;color:var(--gold);margin:10px 0 4px;font-size:14px;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.orn i{display:block;width:clamp(50px,10vw,120px);height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.orn i:last-child{background:linear-gradient(270deg,transparent,var(--gold))}
+.soz{max-width:40ch;margin:6px auto 0;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600;font-size:clamp(19px,2.4vw,24px);line-height:1.3;text-shadow:0 1px 12px rgba(0,0,0,.85);transition:opacity .6s}
+.soz b{display:block;font-family:Lexend,sans-serif;font-style:normal;font-weight:500;font-size:.62em;color:var(--gold);margin-top:8px}
+.soz .qm{color:var(--gold);font-size:1.3em;line-height:0;vertical-align:-.12em;padding:0 .08em}
 .soz button{border:0;background:none;color:inherit;font:600 14px Lexend,sans-serif;opacity:.7;padding:6px 0;min-height:32px;text-decoration:underline;text-underline-offset:3px}
-@media(min-width:900px){.top{flex-direction:row-reverse}.top>div:first-child{text-align:end;margin-inline-start:auto}.soz{margin-inline-start:auto}}
-@media(max-width:899px){header{justify-content:flex-end}.top{padding-top:clamp(150px,28vh,260px)}}
+@media(max-width:899px){header{min-height:60vh}.top{padding-top:14px}#inst{position:static;margin-top:10px}.top{flex-direction:column;align-items:center}}
 .tag{font-family:Caveat,cursive;font-size:clamp(22px,3.4vw,28px);opacity:.92;text-shadow:0 1px 10px rgba(0,0,0,.6)}
-#inst{display:none;align-items:center;gap:8px;min-height:44px;border-radius:999px;border:1.5px solid rgba(244,238,224,.6);background:rgba(6,16,24,.45);color:var(--moon);padding:8px 16px;font-weight:600;backdrop-filter:blur(6px)}
-nav{display:flex;gap:6px;overflow-x:auto;padding:0 0 14px}
+#inst{position:absolute;top:14px;right:0;display:none;align-items:center;gap:8px;min-height:44px;border-radius:999px;border:1.5px solid rgba(244,238,224,.6);background:rgba(6,16,24,.45);color:var(--moon);padding:8px 16px;font-weight:600;backdrop-filter:blur(6px)}
+nav{display:flex;justify-content:safe center;gap:6px;overflow-x:auto;padding:0 0 14px}
 nav button{flex:none;min-height:44px;border:1.5px solid rgba(244,238,224,.35);border-radius:999px;padding:8px 18px;background:rgba(6,16,24,.5);color:var(--moon);font-weight:600;backdrop-filter:blur(6px)}
 nav button[aria-selected=true]{background:var(--moon);color:#0b1a24;border-color:var(--moon)}
 </style>
@@ -84,7 +91,7 @@ nav button[aria-selected=true]{background:var(--moon);color:#0b1a24;border-color
   <div class="wrap top">
     <div>
       <h1>ophel.ai</h1>
-      <div class="tag">sor · çöz · tekrar et — YKS'ye birlikte</div>
+      <div class="orn" aria-hidden="true"><i></i>✦<i></i></div>
       <p class="soz" id="soz" aria-live="polite"></p>
     </div>
     <button id="inst" type="button">⬇ Uygulama olarak yükle</button>
@@ -99,12 +106,30 @@ nav button[aria-selected=true]{background:var(--moon);color:#0b1a24;border-color
     <button role="tab" data-v="ayar" aria-selected="false">Ayarlar</button>
   </nav></div>
 </header>
+<style>
+#ribbon{overflow:hidden;margin:0 0 14px;border-block:1px solid rgba(233,201,122,.28);background:rgba(6,12,10,.55);backdrop-filter:blur(6px);color:var(--gold);font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600;font-size:19px;white-space:nowrap}
+#ribbon .tr{display:inline-flex;align-items:center;gap:28px;padding:7px 0;animation:rib 160s linear infinite}
+#ribbon .tr span{flex:none}
+#ribbon .st{opacity:.6;font-style:normal}
+@keyframes rib{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+</style>
+<div id="ribbon" aria-hidden="true"><div class="tr" id="rib"></div></div>
 
 <style>
 main{padding-bottom:48px}
+#v-sohbet{background:rgba(8,18,16,.34);backdrop-filter:blur(3px)}
+.logwrap{position:relative}
+#log{position:relative;z-index:1}
+#muse{position:absolute;inset:0;pointer-events:none;overflow:hidden;color:var(--gold);font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600}
+#museq{position:absolute;left:8%;right:8%;top:11%;margin:0;text-align:center;font-size:clamp(24px,3.4vw,40px);line-height:1.2;opacity:.6;text-shadow:0 2px 16px rgba(0,0,0,.9);transition:opacity 1.2s}
+#museq b{display:block;font-family:Caveat,cursive;font-style:normal;font-size:.62em;margin-top:8px;opacity:.9}
+#muse .mf{position:absolute;font-size:20px;opacity:.32;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+@media(max-width:700px){#muse .mf{display:none}#museq{font-size:23px;top:6%}#log{min-height:400px}}
+.empty .h{font-size:24px!important}
+.msg.a{backdrop-filter:blur(8px)}
 .view{display:none;background:var(--panel);border-radius:22px;padding:22px clamp(14px,3vw,28px) 28px;box-shadow:0 20px 60px rgba(0,0,0,.35);backdrop-filter:blur(10px)}
 .view.on{display:block}
-.view h2{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:700;font-size:clamp(32px,4.6vw,44px);margin-bottom:6px;color:var(--blue)}
+.view h2{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:700;font-size:clamp(32px,4.6vw,44px);margin-bottom:6px;color:var(--gold)}
 .lead{color:var(--mut);margin:0 0 16px;max-width:70ch}
 #notice{display:none;background:var(--hl);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:15px}
 .chatbox{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px;align-items:start}
@@ -112,7 +137,7 @@ main{padding-bottom:48px}
 #log{display:flex;flex-direction:column;gap:14px;min-height:320px;max-height:60vh;overflow-y:auto;padding:4px 4px 12px}
 .msg{max-width:min(760px,100%);border-radius:18px;padding:12px 16px}
 .msg.u{align-self:end;background:var(--blue);color:light-dark(#fff,#06141a)}
-.msg.a{align-self:start;background:var(--card);border:1.5px solid var(--line)}
+.msg.a{align-self:start;background:var(--card);border:1.5px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.3)}
 .msg img{max-width:220px;max-height:220px;border-radius:10px;display:block;margin-bottom:8px}
 .msg h4{margin:12px 0 4px;font-size:17px;color:var(--blue)}
 .msg p{margin:6px 0}.msg ul,.msg ol{margin:6px 0;padding-inline-start:22px}
@@ -123,8 +148,8 @@ main{padding-bottom:48px}
 .msg .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .msg .act button{min-height:36px;font-size:14px;border:1.5px solid var(--line);background:transparent;border-radius:10px;padding:4px 10px;color:var(--mut)}
 .typing{color:var(--mut);font-style:italic}
-.empty{align-self:center;text-align:center;color:var(--mut);margin:auto;max-width:460px;padding:30px 10px}
-.empty .h{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:700;font-size:32px;color:var(--red);display:block;margin-bottom:6px;line-height:1.1}
+.empty{align-self:center;text-align:center;color:var(--mut);margin:auto auto 10px;max-width:460px;padding:30px 10px}
+.empty .h{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:700;font-size:32px;color:var(--ink);display:block;margin-bottom:6px;line-height:1.1}
 .composer{border:2px solid var(--blue);border-radius:18px;background:var(--card);padding:10px;margin-top:8px}
 .composer textarea{width:100%;border:0;resize:vertical;min-height:64px;padding:6px 8px;background:transparent}
 .composer textarea:focus-visible{outline:none}
@@ -148,7 +173,7 @@ aside h3{font-size:17px;margin-bottom:8px}
   <div id="notice"></div>
   <div class="chatbox">
     <div>
-      <div id="log" aria-live="polite"></div>
+      <div class="logwrap"><div id="muse" aria-hidden="true"><p id="museq"></p><span class="mf" style="left:3%;top:2%">∫ f(x) dx</span><span class="mf" style="right:4%;top:2%">E = mc²</span><span class="mf" style="left:7%;bottom:12%">a² + b² = c²</span><span class="mf" style="right:6%;bottom:8%">F = m · a</span></div><div id="log" aria-live="polite"></div></div>
       <div class="composer" id="composer">
         <div id="prev"><img alt="Yüklenen soru"><span>Fotoğraf eklendi</span><button id="rmImg" type="button">Kaldır</button></div>
         <textarea id="q" placeholder="Sorunu yaz ya da fotoğrafını ekle. Örn: Bu soruda neden B çıkıyor?" aria-label="Mesaj"></textarea>
@@ -505,53 +530,99 @@ const save=()=>{try{localStorage.setItem('yks-hist',JSON.stringify(hist.slice(-4
 
 /* sözler */
 const SOZ=[
- ['Olmak ya da olmamak, işte bütün mesele bu.','Hamlet · Shakespeare'],
- ['Ne olduğumuzu biliriz, ama ne olabileceğimizi bilmeyiz.','Ophelia · Hamlet'],
- ['Gökte ve yerde, senin felsefenin düşleyebileceğinden çok daha fazla şey var, Horatio.','Hamlet · Shakespeare'],
- ['Aynı nehirde iki kez yıkanılmaz.','Herakleitos'],
- ['Karakter, insanın kaderidir.','Herakleitos'],
- ['Bildiğim tek şey, hiçbir şey bilmediğimdir.','Sokrates'],
+ ['Kendini bil.','Sokrates\'in ilkesi · Delfi'],
  ['Sorgulanmamış bir hayat yaşanmaya değmez.','Sokrates'],
- ['Şaşkınlık, felsefenin başlangıcıdır.','Platon'],
- ['Geometri bilmeyen giremez.','Platon\'un Akademisi'],
+ ['Hayret etmek, bilgeliğin başlangıcıdır.','Sokrates · Platon, Theaitetos'],
+ ['Bildiğim tek şey, hiçbir şey bilmediğimdir.','Sokrates'],
+ ['Eğitimin kökleri acıdır, ama meyveleri tatlıdır.','Aristoteles'],
+ ['Bir kırlangıçla bahar gelmez; bir günde de insan mutlu olmaz.','Aristoteles'],
+ ['Adil davranarak adil, cesur davranarak cesur oluruz.','Aristoteles'],
+ ['Başlangıç, bütünün yarısıdır.','Aristoteles'],
  ['Bütün insanlar doğaları gereği bilmek ister.','Aristoteles'],
- ['Eğitimin kökleri acı, meyveleri tatlıdır.','Aristoteles'],
+ ['En hızlı şey akıldır; çünkü her şeyin içinden geçer.','Thales'],
+ ['En bilge olan zamandır; çünkü her şeyi ortaya çıkarır.','Thales'],
+ ['En güçlü şey zorunluluktur; çünkü her şeye hükmeder.','Thales'],
  ['En zor şey kendini bilmektir.','Thales'],
- ['Her şey sayıdır.','Pisagorcular'],
- ['Geometriye giden kral yolu yoktur.','Öklid'],
- ['Bana bir dayanak noktası verin, dünyayı yerinden oynatayım.','Arşimet'],
- ['Doğa kitabı matematik diliyle yazılmıştır.','Galileo Galilei'],
- ['Daha uzağı gördüysem, devlerin omuzlarında durduğum içindir.','Isaac Newton'],
- ['Düşünüyorum, öyleyse varım.','René Descartes'],
- ['İnsan doğanın en zayıf sazıdır; ama düşünen bir sazdır.','Blaise Pascal'],
- ['Kalbin, aklın bilmediği kendi nedenleri vardır.','Blaise Pascal'],
- ['Bütün yüce şeyler, ender oldukları kadar zordur.','Baruch Spinoza'],
- ['Kendi aklını kullanma cesaretini göster!','Immanuel Kant'],
- ['Üstümde yıldızlı gök, içimde ahlak yasası.','Immanuel Kant'],
+ ['Yapabileceklerine inandıkları için yapabilirler.','Vergilius'],
+ ['Sabırlı ol ve dayan; bu acı bir gün sana fayda sağlayacak.','Ovidius'],
+ ['Damlayan su taşı deler.','Ovidius'],
+ ['Bilmeye cesaret et!','Horatius'],
+ ['Günü yakala.','Horatius'],
+ ['Yeryüzünden yıldızlara giden yol kolay değildir.','Seneca'],
+ ['Zamandan başka hiçbir şey gerçekten bizim değildir.','Seneca'],
+ ['Önündeki engel, yolun kendisi olur.','Marcus Aurelius'],
+ ['Zihnin, en sık düşündüğün şeylerin rengini alır.','Marcus Aurelius'],
+ ['Sabah kalkmak zor geldiğinde kendine söyle: Bir insanın işini yapmak için kalkıyorum.','Marcus Aurelius'],
+ ['Hiçbir büyük şey birdenbire oluşmaz.','Epiktetos'],
+ ['Bin millik yolculuk tek bir adımla başlar.','Lao Tzu'],
+ ['Öğrenmek ve öğrendiğini tekrarlamak; ne büyük bir zevk.','Konfüçyüs'],
  ['Bir nedeni olan, her nasıla katlanabilir.','Friedrich Nietzsche'],
  ['Beni öldürmeyen şey güçlendirir.','Friedrich Nietzsche'],
- ['Önündeki engel, yolun kendisi olur.','Marcus Aurelius'],
- ['Bizi üzen olaylar değil, olaylar hakkındaki yargılarımızdır.','Epiktetos'],
- ['Zamandan başka hiçbir şey gerçekten bizim değildir.','Seneca'],
- ['İnsan öğretirken öğrenir.','Seneca'],
- ['Yaşamayı öğrenmek bütün bir ömür sürer.','Seneca'],
- ['Damlayan su taşı deler.','Ovidius'],
- ['Bin millik yolculuk tek bir adımla başlar.','Lao Tzu'],
- ['Öğrenmek ve öğrendiğini zaman zaman tekrarlamak; ne büyük bir zevk.','Konfüçyüs'],
- ['İlim ilim bilmektir, ilim kendin bilmektir.','Yunus Emre'],
- ['Ne biliyorum?','Montaigne']
+ ['Bilmek yetmez, uygulamak gerekir; istemek yetmez, yapmak gerekir.','Goethe'],
+ ['Dâhilik yüzde bir ilham, yüzde doksan dokuz terdir.','Thomas Edison'],
+ ['Daha uzağı gördüysem, devlerin omuzlarında durduğum içindir.','Isaac Newton'],
+ ['Bana bir dayanak noktası verin, dünyayı yerinden oynatayım.','Arşimet'],
+ ['Geometriye giden kral yolu yoktur.','Öklid'],
+ ['Doğa kitabı matematik diliyle yazılmıştır.','Galileo Galilei'],
+ ['Düşünüyorum, öyleyse varım.','René Descartes'],
+ ['İnsan doğanın en zayıf sazıdır; ama düşünen bir sazdır.','Blaise Pascal'],
+ ['Bütün yüce şeyler, ender oldukları kadar zordur.','Baruch Spinoza'],
+ ['Aynı nehirde iki kez yıkanılmaz.','Herakleitos'],
+ ['Karakter, insanın kaderidir.','Herakleitos'],
+ ['Ne olduğumuzu biliriz, ama ne olabileceğimizi bilmeyiz.','Ophelia · Hamlet'],
+ ['Olmak ya da olmamak, işte bütün mesele bu.','Hamlet · Shakespeare'],
+ ['Hayatta en hakiki mürşit ilimdir.','Mustafa Kemal Atatürk'],
+ ['İlim ilim bilmektir, ilim kendin bilmektir.','Yunus Emre']
 ];
+const MOT=[
+ 'Bugün yorgunsun; haziranda gururlu olacaksın.',
+ 'Sınav salonunda yalnız olmayacaksın; bugün çalışan sen de orada olacaksın.',
+ 'Kimse görmüyorken çalıştığın saatler, herkesin göreceği sonucu yazar.',
+ 'Rakibin aynada. Onu her gün biraz daha geç.',
+ 'Bir soru daha. Sonra bir tane daha. Başarı böyle yazılır.',
+ 'Zor soru, zihninin büyüdüğü yerdir.',
+ 'Bugün yanlış yaptığın soru, sınavda doğru yapacağın sorudur.',
+ 'Hayalindeki kampüs, şu an kapattığın telefonla başlar.',
+ 'Motivasyon seni başlatır; disiplin seni bitiş çizgisine taşır.',
+ 'Yavaş ilerlemekten korkma; yerinde saymaktan kork.',
+ 'Netlerin, sessizce çalıştığın saatlerin toplamıdır.',
+ 'Yorulmak doğal; durmak bir seçim.',
+ 'Bir gün değil, birinci gün. Şimdi başla.',
+ 'Bugünü kazan. Yarın, kendi başının çaresine bakar.',
+ 'Herkes başarıyı ister; sen bedelini bugün ödüyorsun.',
+ 'Kendine verdiğin sözü tut. Gerisi gelir.',
+ 'Masaya oturduğun an, kazandığın ilk andır.',
+ 'Bu sayfayı bitir. Sonra bir sonrakini. Sonra hayalini.'
+];
+const FORM=['e<sup>iπ</sup> + 1 = 0','a² + b² = c²','F = m · a','E = mc²','V = I · R','p = m · v','E<sub>k</sub> = ½ m v²','x = v₀t + ½ a t²','F = −k x','n₁ sin θ₁ = n₂ sin θ₂','P₁V₁ = P₂V₂','PV = nRT','F = k <span class=fr><span>q₁q₂</span><span>r²</span></span>','F = G <span class=fr><span>m₁m₂</span><span>r²</span></span>','λ = h / p','v = λ · f','iħ ∂ψ/∂t = Ĥψ','∇ · E = ρ / ε₀','f′(x) = lim<sub>h→0</sub> <span class=fr><span>f(x+h) − f(x)</span><span>h</span></span>','∫<sub>a</sub><sup>b</sup> f(x) dx = F(b) − F(a)','sin²x + cos²x = 1','x = <span class=fr><span>−b ± √Δ</span><span>2a</span></span>','<span class=fr><span>AD</span><span>AB</span></span> = <span class=fr><span>AE</span><span>AC</span></span> · Thales','log<sub>a</sub>(xy) = log<sub>a</sub>x + log<sub>a</sub>y','n = <span class=fr><span>m</span><span>M</span></span>','Σ<sub>k=1</sub><sup>n</sup> k = <span class=fr><span>n(n+1)</span><span>2</span></span>','φ = <span class=fr><span>1 + √5</span><span>2</span></span>','π ≈ 3,14159…'];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const doy=(()=>{const d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)})();
 let si=doy%SOZ.length;
-const putQ=(el,i)=>{if(!el)return;el.textContent='';el.append('“'+SOZ[i][0]+'”');const b=document.createElement('b');b.textContent='— '+SOZ[i][1];el.append(b)};
+const putQ=(el,txt,who)=>{if(!el)return;el.textContent='';const o=document.createElement('span');o.className='qm';o.textContent='“';const c=o.cloneNode();c.textContent='”';el.append(o,txt,c);const b=document.createElement('b');b.textContent='— '+who;el.append(b)};
 function sozGoster(){
   const el=$('#soz');el.style.opacity=0;
-  setTimeout(()=>{putQ(el,si);const nb=document.createElement('button');nb.type='button';nb.textContent='başka bir söz';nb.onclick=()=>{si=(si+1)%SOZ.length;sozGoster()};el.append(nb);el.style.opacity=1},reduce?0:350);
-  putQ($('#ql'),(si+7)%SOZ.length);putQ($('#qr'),(si+19)%SOZ.length);
+  setTimeout(()=>{putQ(el,SOZ[si][0],SOZ[si][1]);const nb=document.createElement('button');nb.type='button';nb.textContent='başka bir söz';nb.onclick=()=>{si=(si+1)%SOZ.length;sozGoster()};el.append(nb);el.style.opacity=1},reduce?0:350);
 }
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 sozGoster();
 setInterval(()=>{if(document.visibilityState==='visible'){si=(si+1)%SOZ.length;sozGoster()}},20000);
+/* sohbet arkasındaki sözler: motivasyon ve felsefe sırayla */
+let mi=doy;
+function museGoster(){
+  const el=$('#museq');el.style.opacity=0;
+  setTimeout(()=>{
+    if(mi%2===0)putQ(el,MOT[(mi/2|0)%MOT.length],'ophel.ai');else{const q=SOZ[(si+5+mi)%SOZ.length];putQ(el,q[0],q[1])}
+    el.style.opacity='';mi++;
+  },reduce?0:1200);
+}
+museGoster();setInterval(()=>{if(document.visibilityState==='visible')museGoster()},14000);
+/* şerit ve yan sütunlar */
+const qHTML=(t,w)=>'“'+esc(t)+'”<b>— '+esc(w)+'</b>';
+{
+  const items=[];for(let i=0;i<FORM.length;i++){items.push(`<span>${FORM[i]}</span>`);const q=SOZ[(i*3)%SOZ.length];if(q[0].length<72)items.push(`<span>“${esc(q[0])}” <span class="st">— ${esc(q[1].split(' · ')[0])}</span></span>`);items.push('<span class="st">✦</span>')}
+  const h=items.join('');$('#rib').innerHTML=h+h;
+  const col=(off)=>{let o='';for(let i=0;i<12;i++){o+=`<div class="it fx">${FORM[(i*2+off)%FORM.length]}</div>`;const q=SOZ[(i*4+off*7)%SOZ.length];o+=`<div class="it qt">${qHTML(q[0],q[1])}</div>`;if(i%3===2)o+='<div class="it orn">✦ ✦ ✦</div>'}return o+o};
+  $('#colL').innerHTML=col(0);$('#colR').innerHTML=col(1);
+}
 
 /* tabs */
 const VIEWS=['sohbet','oda','pratik','taktik','plan','cihaz','ayar'];

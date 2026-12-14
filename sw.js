@@ -1,6 +1,6 @@
 // ophel.ai service worker: uygulamanın kendisini önbelleğe alır, böylece
 // internet yokken de açılır (koç cevapları için internet gerekir).
-const VERSION = 'ophel-v4';
+const VERSION = 'ophel-v6';
 const SHELL = [
   './',
   './index.html',
@@ -9,7 +9,7 @@ const SHELL = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
-  './img/ophelia.jpg'
+  './img/ophelia-2.jpg'
 ];
 const CDN = ['https://cdnjs.cloudflare.com', 'https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 
