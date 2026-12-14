@@ -557,23 +557,26 @@ const FALLBACK=['gemini-flash-latest','gemini-3.5-flash-lite','gemini-3.5-flash'
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function gem(opts){
   const first=getModel();
-  const models=[first,...FALLBACK.filter(m=>m!==first)];
-  let lastErr;
+  const pref=opts.models||[first];
+  const models=[...pref,...[first,...FALLBACK].filter(m=>!pref.includes(m))].filter((m,i,a)=>a.indexOf(m)===i);
+  let lastErr,tries=0;
   for(const m of models){
     for(let t=0;t<2;t++){
-      try{return await gemOnce(opts,m)}
+      try{if(tries++)opts.onRetry?.();return await gemOnce(opts,m)}
       catch(e){
         lastErr=e;
-        if(e.code==='busy'){if(t===0){opts.onWait?.();await sleep(2500);continue}break}
+        if(e.code==='slow')break;
+        if(e.code==='busy'){if(t===0){opts.onWait?.();await sleep(1500);continue}break}
         if(e.code==='quota'||e.code==='model')break;
         throw e;
       }
     }
   }
+  if(lastErr?.code==='slow')throw new AIErr('busy','Yapay zeka şu an çok yavaş cevap veriyor. Biraz sonra tekrar dene.');
   if(lastErr?.code==='busy')throw new AIErr('busy','Google\'ın yapay zeka sunucuları şu an çok yoğun. Bir dakika sonra tekrar dene.');
   throw lastErr;
 }
-async function gemOnce({system,messages,images=[],json=false,onText},model){
+async function gemOnce({system,messages,images=[],json=false,onText,timeout=45000,maxTokens},model){
   if(!ready())throw new AIErr('nokey',"Önce Ayarlar sekmesinden ücretsiz Gemini anahtarını gir.");
   const contents=messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}));
   if(images.length){const last=contents[contents.length-1];for(const im of images)last.parts.unshift({inline_data:{mime_type:im.type||'image/jpeg',data:await b64(im)}})}
@@ -585,12 +588,17 @@ async function gemOnce({system,messages,images=[],json=false,onText},model){
   const base=CFG.proxy?CFG.proxy.replace(/\/$/,''):'https://generativelanguage.googleapis.com';
   const headers={'Content-Type':'application/json'};
   if(!CFG.proxy)headers['x-goog-api-key']=getKey();
-  let res;
-  try{res=await fetch(base+path,{method:'POST',headers,body:JSON.stringify(body)})}catch(e){
+  if(maxTokens)body.generationConfig.maxOutputTokens=maxTokens;
+  let res;const ac=new AbortController();let tmr=setTimeout(()=>ac.abort(),timeout);
+  const kick=()=>{clearTimeout(tmr);tmr=setTimeout(()=>ac.abort(),timeout)};
+  try{res=await fetch(base+path,{method:'POST',headers,body:JSON.stringify(body),signal:ac.signal})}catch(e){
+    clearTimeout(tmr);
+    if(ac.signal.aborted)throw new AIErr('slow','zaman aşımı');
     if(!navigator.onLine)throw new AIErr('net','İnternet bağlantın yok gibi görünüyor.');
     throw new AIErr('net',CFG.proxy?'Sunucuya ulaşılamadı ('+CFG.proxy+'). Cloudflare\'de worker kodunun güncel olduğundan ve Deploy edildiğinden emin ol. Bu sayfanın adresi: '+location.origin:'İnternete bağlanılamadı. Bağlantını kontrol edip tekrar dene.');
   }
   if(!res.ok){
+    clearTimeout(tmr);
     let msg='';try{msg=(await res.json())?.error?.message||''}catch(e){}
     if(CFG.proxy&&msg&&/izinli|ALLOWED_ORIGIN|GEMINI_KEY|Sunucu|POST|yol/.test(msg))throw new AIErr('proxy','Sunucu: '+msg);
     if(res.status===503||res.status===500||/high demand|overloaded|unavailable/i.test(msg))throw new AIErr('busy','yoğun');
@@ -601,10 +609,11 @@ async function gemOnce({system,messages,images=[],json=false,onText},model){
     throw new AIErr('http','Yapay zeka hatası ('+res.status+'). '+msg.slice(0,160));
   }
   const pick=d=>(d?.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought&&p.text).map(p=>p.text).join('');
-  if(!stream){const d=await res.json();const t=pick(d);if(!t)throw new AIErr('empty',blockMsg(d));return t}
+  if(!stream){let d;try{d=await res.json()}catch(e){throw new AIErr(ac.signal.aborted?'slow':'net','bağlantı kesildi')}finally{clearTimeout(tmr)}const t=pick(d);if(!t)throw new AIErr('empty',blockMsg(d));return t}
   const rd=res.body.getReader(),dec=new TextDecoder();let buf='',text='',last=null;
   for(;;){
-    const {value,done}=await rd.read();if(done)break;
+    let r;try{r=await rd.read()}catch(e){clearTimeout(tmr);throw new AIErr(ac.signal.aborted?'slow':'net','bağlantı kesildi')}
+    const {value,done}=r;if(done){clearTimeout(tmr);break}kick();
     buf+=dec.decode(value,{stream:true});
     let i;while((i=buf.indexOf('\n'))>=0){
       const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
@@ -899,36 +908,60 @@ $('#pf').addEventListener('submit',async e=>{
   if(!ready()){needKey();return}
   const s=$('#p-sinav').value,d=$('#p-ders').value,k=$('#p-konu').value.trim(),z=$('#p-zor').value,n=+$('#p-n').value;
   $('#p-go').disabled=true;$('#qs').innerHTML='';$('#score').textContent='';score={d:0,y:0};
-  $('#p-status').textContent='Sorular hazırlanıyor…';
-  const prompt=`${s} ${d} için ${k?'"'+k+'" konusunda ':''}${z.toLowerCase()} zorlukta ${n} adet özgün, ÖSYM tarzı 5 şıklı (A-E) çoktan seçmeli soru hazırla. Türkçe yaz. Matematiksel ifadeleri LaTeX ile $...$ içinde yaz. Şekil gerektiren soru yazma; her soru metinle çözülebilir olsun. Her sorunun cevabını kendin çözerek doğrula, tek doğru şık olsun, doğru şıkların harfleri dağınık olsun.
-Sadece şu JSON'u döndür: {"sorular":[{"soru":"...","secenekler":["A şıkkı metni","B","C","D","E"],"dogru":"A|B|C|D|E","cozum":"kısa adım adım çözüm, markdown","taktik":"bu soru tipine özel 1-2 cümlelik sınav taktiği"}]}`;
-  try{
-    const r=parseJSON(await gem({messages:[{role:'user',content:prompt}],json:true}));
-    const list=(r&&r.sorular)||[];
-    if(!list.length)throw 0;
-    renderQs(list,s,d);$('#p-status').textContent='Not: sorular yapay zeka tarafından üretildi; çok nadiren hatalı olabilir.';
-  }catch(err){$('#p-status').textContent=err instanceof AIErr?err.message:'Sorular hazırlanamadı, tekrar dener misin?'}
-  $('#p-go').disabled=false;
-});
-function renderQs(list,s,d){
-  const L='ABCDE';
-  $('#qs').innerHTML=list.map((q,i)=>`<article class="qc" data-i="${i}"><div class="n">${i+1}.</div><div class="qt">${md(q.soru||'')}</div>
-  <div class="opts">${(q.secenekler||[]).slice(0,5).map((o,j)=>`<button type="button" data-l="${L[j]}"><b>${L[j]})</b> ${md(String(o).replace(/^[A-E][).]\s*/,'')).replace(/^<p>|<\/p>$/g,'')}</button>`).join('')}</div>
-  <div class="sol"><b>Doğru cevap: ${esc(String(q.dogru||'').trim().charAt(0))}</b>${md(q.cozum||'')}<p><b>Taktik:</b> ${esc(q.taktik||'')}</p></div>
-  <div class="act"><button type="button" data-a="show">Çözümü göster</button> <button type="button" data-a="koc">Ophelia'ya sor</button></div></article>`).join('');
-  tex($('#qs'));
-  $('#qs').onclick=e=>{
-    const b=e.target.closest('button');if(!b)return;const c=b.closest('.qc');const q=list[+c.dataset.i];const ok=String(q.dogru||'').trim().charAt(0).toUpperCase();
-    if(b.dataset.l){if(c.dataset.done)return;c.dataset.done=1;
-      c.querySelectorAll('.opts button').forEach(x=>{if(x.dataset.l===ok)x.classList.add('ok')});
-      if(b.dataset.l===ok)score.d++;else{b.classList.add('no');score.y++}
-      c.querySelector('.sol').classList.add('on');addQ(1);
-      const net=score.d-score.y/4;$('#score').textContent=`${score.d} doğru · ${score.y} yanlış · ${net.toLocaleString('tr-TR',{maximumFractionDigits:2})} net`;
+  const list=[];let shown=0;const t0=Date.now();
+  const st=$('#p-status');
+  const prog=()=>{st.textContent=shown<n?`${shown}/${n} soru hazır · sıradaki yazılıyor… (${Math.round((Date.now()-t0)/1000)} sn)`:''};
+  const tick=setInterval(prog,1000);prog();
+  const prompt=`${s} ${d} için ${k?'"'+k+'" konusunda ':''}${z.toLowerCase()} zorlukta ${n} adet özgün, ÖSYM tarzı 5 şıklı (A-E) çoktan seçmeli soru hazırla. Türkçe yaz. Matematiksel ifadeleri LaTeX ile $...$ içinde yaz. Şekil gerektiren soru yazma. Her sorunun cevabını kendin doğrula; tek doğru şık olsun, doğru şıkların harfleri dağınık olsun.
+ÇIKTI BİÇİMİ ÇOK ÖNEMLİ: Her soruyu AYRI BİR SATIRDA, tek satırlık geçerli bir JSON nesnesi olarak yaz. Satır içinde gerçek satır sonu kullanma. JSON içinde ters bölüleri \\\\ olarak kaçır. Başka hiçbir metin, başlık, numara ya da kod bloğu yazma.
+Her satırın biçimi: {"soru":"...","secenekler":["...","...","...","...","..."],"dogru":"A","cozum":"3-5 kısa adımda çözüm","taktik":"tek cümlelik sınav taktiği"}`;
+  const feed=txt=>{
+    const lines=txt.split('\n');lines.pop();
+    let i=0;
+    for(const raw of lines){const l=raw.trim().replace(/,$/,'');if(!l.startsWith('{'))continue;
+      if(i++<list.length)continue;
+      try{const q=JSON.parse(l);if(q&&q.soru&&Array.isArray(q.secenekler)){list.push(q);addCard(list,list.length-1,s,d);shown++;prog()}}catch(_){i--}
     }
-    if(b.dataset.a==='show')c.querySelector('.sol').classList.toggle('on');
-    if(b.dataset.a==='koc'){const t=`${s} ${d} sorusu:\n${q.soru}\nŞıklar: ${(q.secenekler||[]).map((o,j)=>L[j]+') '+o).join('  ')}\nBu soruyu bana daha ayrıntılı anlatır mısın?`;$('#q').value=t;show('sohbet');$('#q').focus()}
   };
+  const pref=LS('oph-model')?[getModel()]:['gemini-3.5-flash-lite','gemini-flash-latest','gemini-3.1-flash-lite'];
+  try{
+    const txt=await gem({messages:[{role:'user',content:prompt}],models:pref,timeout:25000,onText:feed,onRetry:()=>{if(!list.length)return;}});
+    feed(txt+'\n');
+    if(!list.length){for(const q of scanObjects(txt)){if(q&&q.soru){list.push(q);addCard(list,list.length-1,s,d)}else if(q&&Array.isArray(q.sorular))q.sorular.forEach(x=>{list.push(x);addCard(list,list.length-1,s,d)})}}
+    if(!list.length)throw 0;
+    st.textContent='Not: sorular yapay zeka tarafından üretildi; çok nadiren hatalı olabilir.';
+  }catch(err){st.textContent=list.length?`${list.length} soru hazırlandı; gerisi için tekrar deneyebilirsin.`:(err instanceof AIErr?err.message:'Sorular hazırlanamadı, tekrar dener misin?')}
+  clearInterval(tick);$('#p-go').disabled=false;
+});
+// Metindeki üst düzey {...} JSON nesnelerini sırayla çıkarır (çok satırlı yazılmış olsa bile)
+function scanObjects(t){const out=[];let dep=0,st=-1,inS=false,esc2=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(inS){if(esc2)esc2=false;else if(c==='\\')esc2=true;else if(c==='"')inS=false;continue}
+    if(c==='"'){inS=true;continue}
+    if(c==='{'){if(dep++===0)st=i}else if(c==='}'&&dep>0&&--dep===0){try{out.push(JSON.parse(t.slice(st,i+1)))}catch(_){}}
+  }return out}
+const L5='ABCDE';
+function addCard(list,i,s,d){
+  const q=list[i];
+  const el=document.createElement('article');el.className='qc';el.dataset.i=i;
+  el.innerHTML=`<div class="n">${i+1}.</div><div class="qt">${md(q.soru||'')}</div>
+  <div class="opts">${(q.secenekler||[]).slice(0,5).map((o,j)=>`<button type="button" data-l="${L5[j]}"><b>${L5[j]})</b> ${md(String(o).replace(/^[A-E][).]\s*/,'')).replace(/^<p>|<\/p>$/g,'')}</button>`).join('')}</div>
+  <div class="sol"><b>Doğru cevap: ${esc(String(q.dogru||'').trim().charAt(0))}</b>${md(q.cozum||'')}<p><b>Taktik:</b> ${esc(q.taktik||'')}</p></div>
+  <div class="act"><button type="button" data-a="show">Çözümü göster</button> <button type="button" data-a="koc">Ophelia'ya sor</button></div>`;
+  el._q=q;el._sd=[s,d];
+  $('#qs').appendChild(el);tex(el);
 }
+$('#qs').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const c=b.closest('.qc');const q=c._q;const [s,d]=c._sd;const ok=String(q.dogru||'').trim().charAt(0).toUpperCase();
+  if(b.dataset.l){if(c.dataset.done)return;c.dataset.done=1;
+    c.querySelectorAll('.opts button').forEach(x=>{if(x.dataset.l===ok)x.classList.add('ok')});
+    if(b.dataset.l===ok)score.d++;else{b.classList.add('no');score.y++}
+    c.querySelector('.sol').classList.add('on');addQ(1);
+    const net=score.d-score.y/4;$('#score').textContent=`${score.d} doğru · ${score.y} yanlış · ${net.toLocaleString('tr-TR',{maximumFractionDigits:2})} net`;
+  }
+  if(b.dataset.a==='show')c.querySelector('.sol').classList.toggle('on');
+  if(b.dataset.a==='koc'){const t=`${s} ${d} sorusu:\n${q.soru}\nŞıklar: ${(q.secenekler||[]).map((o,j)=>L5[j]+') '+o).join('  ')}\nBu soruyu bana daha ayrıntılı anlatır mısın?`;$('#q').value=t;show('sohbet');$('#q').focus()}
+});
 
 /* tactics */
 const TK=[
