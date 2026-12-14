@@ -100,6 +100,7 @@ nav button[aria-selected=true]{background:var(--moon);color:#0b1a24;border-color
     <button role="tab" data-v="sohbet" aria-selected="true">Ophelia ile konuş</button>
     <button role="tab" data-v="oda" aria-selected="false">Çalışma odası</button>
     <button role="tab" data-v="pratik" aria-selected="false">Soru üret</button>
+    <button role="tab" data-v="izle" aria-selected="false">Ders izle</button>
     <button role="tab" data-v="taktik" aria-selected="false">Taktikler</button>
     <button role="tab" data-v="notlar" aria-selected="false">Notlar</button>
     <button role="tab" data-v="kitap" aria-selected="false">Kitaplık</button>
@@ -411,6 +412,27 @@ blockquote{margin:8px 0;padding:6px 12px;border-inline-start:3px solid var(--gol
 .osum div{background:var(--grid);border-radius:12px;padding:8px 14px;text-align:center}
 .osum b{display:block;font-size:24px;color:var(--gold)}
 .otm{font-variant-numeric:tabular-nums;color:var(--gold);font-weight:700}
+.iz-ara{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.iz-ara input{flex:1 1 260px}
+.iz-son{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.iz-son:empty{display:none}
+.iz-son button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;min-height:38px;font-size:13px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iz{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+.iz-v{position:sticky;top:8px;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 16px);min-width:0}
+.iz-oyn{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;flex:none}
+.iz-oyn iframe,#izPlayer{position:absolute;inset:0;width:100%;height:100%;border:0}
+.iz-bos[hidden]{display:none}.iz-bos{position:absolute;inset:0;display:grid;place-items:center;color:#d8e6e0;padding:16px;text-align:center;font-size:15px}
+.iz-not{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;overflow:auto;min-height:0;overscroll-behavior:contain}
+.iz-not summary{cursor:pointer;font-weight:700;color:var(--gold);min-height:32px;display:flex;align-items:center}
+.iz-nh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:8px 0}
+.iz-oto{display:flex;gap:8px;align-items:center;font-size:14px}.iz-oto input{width:20px;height:20px}
+.iz-isaret{display:flex;gap:8px;margin-bottom:6px}.iz-isaret input{flex:1;min-width:0}
+.iz-notlar{display:grid;gap:10px}
+.iz-blok{border-inline-start:3px solid var(--gold);padding:2px 0 2px 10px}.iz-blok h5{margin:0 0 4px;font-size:12px;color:var(--mut);font-weight:600}
+.iz-blok.el{border-color:#8fd3c4}.iz-blok ul{margin:4px 0;padding-inline-start:18px}.iz-blok p{margin:4px 0}
+.ts{border:0;background:rgba(233,201,122,.18);color:var(--gold);border-radius:6px;padding:1px 6px;font:inherit;font-weight:700;font-size:.9em;cursor:pointer}
+.iz-p{height:calc(100vh - 16px);overflow:auto;position:sticky;top:8px;border-radius:14px;overscroll-behavior:contain;min-width:0}
+.iz-p #pdfbox{margin:0}
+.iz.alt{grid-template-columns:minmax(0,1fr)}.iz.alt .iz-v{position:static;max-height:none}.iz.alt .iz-not{max-height:45vh}
+.iz.alt .iz-p{position:static;height:64vh}
 .plist{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
 .pk{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
 .pk button{border:0;background:none;min-height:42px;padding:4px 12px;font-size:14px;text-align:start}
@@ -556,6 +578,26 @@ html.kkilit,html.kkilit body{overscroll-behavior:none}
   </div>
 </section>
 
+<section class="view" id="v-izle">
+  <h2>Ders izle</h2>
+  <p class="lead">YouTube'daki ders anlatımını bir yanda izle, öbür yanda soru bankanı ya da kitapçığını aç ve kalemle çöz. Ophelia sen izlerken önemli yerleri zamanıyla birlikte not alır; zamana dokununca video oraya gider.</p>
+  <form class="iz-ara" id="izForm"><input id="izUrl" type="url" inputmode="url" autocomplete="off" placeholder="YouTube bağlantısını yapıştır" aria-label="YouTube bağlantısı"><button class="btn" type="submit">Aç</button><button class="btn ghost" type="button" id="izYon">⇆ Yerleşim</button></form>
+  <div class="iz-son" id="izSon"></div>
+  <div class="iz" id="iz">
+    <div class="iz-v">
+      <div class="iz-oyn"><div id="izPlayer"></div><div class="iz-bos" id="izBos">Bir ders videosunun bağlantısını yapıştır, burada oynasın.</div></div>
+      <details class="iz-not" id="izNotKutu" open>
+        <summary>🗒️ Video notları <span id="izSay"></span></summary>
+        <div class="iz-nh"><label class="iz-oto"><input type="checkbox" id="izOto"> ✨ Ophelia izlerken not alsın</label><button class="btn ghost" type="button" id="izSimdi">📝 Şimdiye kadarını not al</button></div>
+        <form class="iz-isaret" id="izIsaret"><input id="izIsMetin" autocomplete="off" placeholder="📌 Bu ana kendi notunu yaz (boşsa sadece işaretler)"><button class="btn ghost" type="submit">İşaretle</button></form>
+        <p class="note" id="izDurum"></p>
+        <div class="iz-notlar" id="izNotlar"></div>
+        <div class="row" style="justify-content:start"><button class="btn" type="button" id="izKaydet" hidden>📒 Notlarıma kaydet</button><button class="btn ghost" type="button" id="izTemizle" hidden>Notları sil</button></div>
+      </details>
+    </div>
+    <div class="iz-p" id="izPdf"></div>
+  </div>
+</section>
 <section class="view" id="v-kesfet">
   <h2>Keşfet</h2>
   <p class="lead">Canın sıkıldığında gezin: tablolar, çiçekler, kütüphaneler, gece gökyüzü… Beğendiklerini 📌 ile kendi panona kaydet.</p>
@@ -769,6 +811,7 @@ html.kkilit,html.kkilit body{overscroll-behavior:none}
 
 <div id="kfBuyuk" role="dialog" aria-label="Görsel"><button type="button" class="x" id="kfBx" aria-label="Kapat">×</button><img id="kfImg" alt=""><p id="kfAlt"></p><div class="row"><button class="btn" id="kfKaydet" type="button">📌 Panoma kaydet</button></div></div>
 <div id="sheet" aria-hidden="true"><div class="bd"></div><div class="pn" role="menu">
+  <button type="button" data-go="izle">🎬 Ders izle + PDF</button>
   <button type="button" data-go="kitap">📚 Kitaplık</button>
   <button type="button" data-go="oyun">🌻 Ophelia'nın Bahçesi</button>
   <button type="button" data-go="kesfet">🌸 Keşfet</button>
@@ -865,11 +908,13 @@ async function gem(opts){
   throw lastErr;
 }
 async function gemOnce(o,model){
-  const {system,messages,images=[],json=false,onText,timeout=45000,maxTokens,noThink}=o;
+  const {system,messages,images=[],json=false,onText,timeout=45000,maxTokens,noThink,video}=o;
   if(!ready())throw new AIErr('nokey',"Önce Ayarlar sekmesinden ücretsiz Gemini anahtarını gir.");
   const contents=messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}));
   if(images.length){const last=contents[contents.length-1];for(const im of images)last.parts.unshift({inline_data:{mime_type:im.type||'image/jpeg',data:await b64(im)}})}
+  if(video){const vp={fileData:{fileUri:video.uri}};if(video.start!=null)vp.videoMetadata={startOffset:Math.floor(video.start)+'s',endOffset:Math.ceil(video.end)+'s'};contents[contents.length-1].parts.unshift(vp)}
   const body={contents,generationConfig:{temperature:json?0.6:0.4}};
+  if(video)body.generationConfig.mediaResolution='MEDIA_RESOLUTION_LOW';
   if(system)body.systemInstruction={parts:[{text:system}]};
   if(json)body.generationConfig.responseMimeType='application/json';
   if(!noThink&&!/^gemini-[12]\./.test(model))body.generationConfig.thinkingConfig={thinkingLevel:'LOW'};
@@ -1017,9 +1062,9 @@ const qHTML=(t,w)=>'“'+esc(t)+'”<b>— '+esc(w)+'</b>';
 }
 
 /* tabs */
-const VIEWS=['sohbet','oda','pratik','notlar','kitap','kesfet','oyun','taktik','plan','cihaz','ayar'];
-const MORE=['kitap','kesfet','oyun','taktik','plan','cihaz','ayar'];
-const show=v=>{const to=document.getElementById('tooptik');if(to&&v!=='pratik')to.hidden=true;else if(to&&typeof pmode!=='undefined'&&(pmode==='cikmis'||pmode==='banka')&&document.getElementById('pdfv')?.children.length)to.hidden=false;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('#tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v||(b.dataset.v==='more'&&MORE.includes(v))));setTimeout(()=>{if(v==='oda')drawStats();if(v==='notlar')notCiz();if(v==='kitap')kitapCiz();if(v==='oyun')oyunAc();if(v==='kesfet')kesfetAc()},0)};
+const VIEWS=['sohbet','oda','pratik','notlar','izle','kitap','kesfet','oyun','taktik','plan','cihaz','ayar'];
+const MORE=['izle','kitap','kesfet','oyun','taktik','plan','cihaz','ayar'];
+const show=v=>{const to=document.getElementById('tooptik');if(to&&v!=='pratik')to.hidden=true;else if(to&&typeof pmode!=='undefined'&&(pmode==='cikmis'||pmode==='banka')&&document.getElementById('pdfv')?.children.length)to.hidden=false;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('#tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v||(b.dataset.v==='more'&&MORE.includes(v))));setTimeout(()=>{if(v==='oda')drawStats();if(v==='notlar')notCiz();if(v==='kitap')kitapCiz();if(v==='oyun')oyunAc();if(v==='kesfet')kesfetAc();izleYerlestir(v==='izle')},0)};
 const mobile=()=>matchMedia('(max-width:760px)').matches;
 const nearEnd=()=>innerHeight+scrollY>=document.documentElement.scrollHeight-260;
 function toEnd(force){log.scrollTop=log.scrollHeight;if(mobile()&&(force||nearEnd()))scrollTo({top:document.documentElement.scrollHeight,behavior:force?'smooth':'auto'})}
@@ -1289,15 +1334,15 @@ let nfil='Tümü',nedit=null,ndel=null;
 $('#nders').innerHTML=DERSLER.map(x=>`<option>${x}</option>`).join('');
 function notEkle(n){NOT.unshift({id:Date.now()+Math.random().toString(36).slice(2,6),tarih:Date.now(),...n});notKaydet();if($('#v-notlar').classList.contains('on'))notCiz()}
 function notCiz(){
-  const fs=['Tümü','📕 Yanlış defteri','💬 Ophelia',...DERSLER.filter(d=>NOT.some(n=>n.ders===d))];
+  const fs=['Tümü','📕 Yanlış defteri','💬 Ophelia',...(NOT.some(n=>n.tur==='v')?['🎬 Videolar']:[]),...DERSLER.filter(d=>NOT.some(n=>n.ders===d))];
   if(!fs.includes(nfil))nfil='Tümü';
   $('#nfil').innerHTML=fs.map(f=>`<button type="button" aria-pressed="${f===nfil}">${esc(f)}${f==='📕 Yanlış defteri'?' ('+NOT.filter(n=>n.tur==='y').length+')':''}</button>`).join('');
   const qq=$('#nara').value.trim().toLocaleLowerCase('tr');
-  const L=NOT.filter(n=>(nfil==='Tümü'||(nfil==='📕 Yanlış defteri'&&n.tur==='y')||(nfil==='💬 Ophelia'&&n.tur==='o')||n.ders===nfil)&&(!qq||(n.baslik+' '+n.metin+' '+(n.q?.soru||'')).toLocaleLowerCase('tr').includes(qq)));
+  const L=NOT.filter(n=>(nfil==='Tümü'||(nfil==='📕 Yanlış defteri'&&n.tur==='y')||(nfil==='💬 Ophelia'&&n.tur==='o')||(nfil==='🎬 Videolar'&&n.tur==='v')||n.ders===nfil)&&(!qq||(n.baslik+' '+n.metin+' '+(n.q?.soru||'')).toLocaleLowerCase('tr').includes(qq)));
   const box=$('#nlist');box.innerHTML='';
   if(!L.length){box.innerHTML='<p class="note">'+(NOT.length?'Bu filtrede not yok.':'Henüz notun yok. "+ Yeni not" ile başla, Ophelia\'nın cevaplarındaki "📝 Notlara kaydet" düğmesini kullan ya da Soru üret\'te soru çöz.')+'</p>';return}
   for(const n of L){
-    const c=document.createElement('article');c.className='nc'+(n.tur==='y'?' y':n.tur==='o'?' o':'');c.dataset.id=n.id;
+    const c=document.createElement('article');c.className='nc'+(n.tur==='y'?' y':n.tur==='o'||n.tur==='v'?' o':'');c.dataset.id=n.id;
     const tarih=new Date(n.tarih).toLocaleDateString('tr-TR',{day:'numeric',month:'short'});
     let body='';
     if(n.tur==='y'&&n.q){const q=n.q;body=`<div class="qt">${md(q.soru)}</div><div class="opts">${q.secenekler.map((o,j)=>`<button type="button" data-l="${L5[j]}"><b>${L5[j]})</b> ${md(o).replace(/^<p>|<\/p>$/g,'')}</button>`).join('')}</div><div class="sol"><b>Doğru cevap: ${esc(q.dogru)}</b> · senin cevabın: ${esc(q.secim||'-')}${md(q.cozum||'')}${q.taktik?'<p><b>Taktik:</b> '+esc(q.taktik)+'</p>':''}</div>`}
@@ -1400,7 +1445,7 @@ function kCizgi(g,cz,st,bas){                       // bir çizgiyi (ya da son p
 function kYeniden(cz,i){const g=cz.getContext('2d');g.clearRect(0,0,cz.width,cz.height);(CIZ[i]||[]).forEach(st=>kCizgi(g,cz,st))}
 let kalemVar=false;try{kalemVar=localStorage.getItem('oph-kalemvar')==='1'}catch(_){}
 // Kalem/Silgi modunda ekran kilitli: avuç ya da parmak değince sayfa kaymaz, yakınlaşmaz. Sadece "Kaydır" modunda kayar.
-const kKilitli=()=>typeof kmod!=='undefined'&&kmod!=='gez'&&!$('#pm-cikmis').hidden&&$('#v-pratik').classList.contains('on')&&$('#pdfv').children.length;
+const kKilitli=()=>typeof kmod!=='undefined'&&kmod!=='gez'&&!!$('#pdfbox').offsetParent&&$('#pdfv').children.length;
 document.addEventListener('touchmove',e=>{if(kKilitli()&&!e.target.closest('input[type=range]'))e.preventDefault()},{passive:false});
 document.addEventListener('gesturestart',e=>{if(kKilitli())e.preventDefault()});
 function kKatman(el,c,i){
@@ -1469,9 +1514,10 @@ async function pdfGoster(blob,it){
     m.textContent=`${it.ad} · ${doc.numPages} sayfa. ✏️ Kalem ile sayfanın üzerinde çözebilir, takıldığın sayfada "Ophelia'ya sor"a basabilirsin.`;
     $('.cgrid').classList.add('has');$('#tooptik').hidden=false;$('#pgit').hidden=false;$('#pgno').max=doc.numPages;$('#pgbilgi').textContent='/ '+doc.numPages;
     pdfObs?.disconnect();pGeriObs?.disconnect();
-    pdfObs=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting&&!e.target.dataset.ok){e.target.dataset.ok=1;sayfaCiz(doc,+e.target.dataset.p,e.target)}}},{rootMargin:'800px 0px'});
+    const kok=pKok();
+    pdfObs=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting&&!e.target.dataset.ok){e.target.dataset.ok=1;sayfaCiz(doc,+e.target.dataset.p,e.target)}}},{root:kok,rootMargin:'800px 0px'});
     // uzaklaşan sayfaları bellekten bırak (yüzlerce sayfalık kitaplarda telefon kasmasın)
-    pGeriObs=new IntersectionObserver(es=>{for(const e of es){const el=e.target;el._uzak=!e.isIntersecting;if(el._uzak)sayfaBirak(el)}},{rootMargin:'2500px 0px'});
+    pGeriObs=new IntersectionObserver(es=>{for(const e of es){const el=e.target;el._uzak=!e.isIntersecting;if(el._uzak)sayfaBirak(el)}},{root:kok,rootMargin:'2500px 0px'});
     const frag=document.createDocumentFragment();
     for(let i=1;i<=doc.numPages;i++){const d=document.createElement('div');d.className='pg';d.dataset.p=i;d.style.aspectRatio='1/'+pOran;d.innerHTML=`<div class="ld">${i}. sayfa yükleniyor…</div><span class="pn">${i}. sayfa</span>`;
       const sb=document.createElement('button');sb.type='button';sb.className='btn sim';sb.textContent='✨ Bu sayfaya benzer sorular';sb.disabled=true;
@@ -1481,9 +1527,10 @@ async function pdfGoster(blob,it){
   }catch(err){m.textContent='Bu PDF açılamadı: '+(err?.message||'bilinmeyen hata')}
 }
 // kaldığın sayfayı kaydırma durduktan sonra kaydet
-addEventListener('scroll',()=>{if(!pAktif||$('#pm-cikmis').hidden)return;clearTimeout(pSonKaydet);pSonKaydet=setTimeout(()=>{
-  let n=0,m=0;for(const e of document.querySelectorAll('#pdfv .pg')){const r=e.getBoundingClientRect();if(r.bottom<0)continue;if(r.top>innerHeight)break;const g=Math.min(innerHeight,r.bottom)-Math.max(0,r.top);if(g>m){m=g;n=+e.dataset.p}}
-  const it=PDFS.find(x=>x.id===pAktif);if(it&&n&&it.son!==n){it.son=n;$('#pgno').value=n;pListeKaydet();pListeCiz()}},500)},{passive:true});
+const pKok=()=>$('#izPdf').contains($('#pdfbox'))?$('#izPdf'):null;
+addEventListener('scroll',()=>{if(!pAktif||!$('#pdfbox').offsetParent)return;clearTimeout(pSonKaydet);pSonKaydet=setTimeout(()=>{
+  const K=pKok()?.getBoundingClientRect()||{top:0,bottom:innerHeight};let n=0,m=0;for(const e of document.querySelectorAll('#pdfv .pg')){const r=e.getBoundingClientRect();if(r.bottom<K.top)continue;if(r.top>K.bottom)break;const g=Math.min(K.bottom,r.bottom)-Math.max(K.top,r.top);if(g>m){m=g;n=+e.dataset.p}}
+  const it=PDFS.find(x=>x.id===pAktif);if(it&&n&&it.son!==n){it.son=n;$('#pgno').value=n;pListeKaydet();pListeCiz()}},500)},{passive:true,capture:true});
 function sayfaBirak(el){if(el.dataset.ok!=='2')return;el.style.height=el.offsetHeight+'px';el.querySelectorAll('canvas').forEach(c=>{c.width=c.height=0;c.remove()});el.querySelector('.po')?.remove();el._cz=null;el.dataset.ok='';el.insertAdjacentHTML('afterbegin',`<div class="ld">${el.dataset.p}. sayfa</div>`)}
 function sayfayaGit(n,yumusak=true){const el=document.querySelector(`#pdfv .pg[data-p="${n}"]`);if(el)el.scrollIntoView({behavior:yumusak?'smooth':'auto',block:'start'})}
 $('#pggo').onclick=()=>{const n=+$('#pgno').value;if(n>=1)sayfayaGit(Math.min(n,pDoc?.numPages||n))};
@@ -1540,6 +1587,102 @@ Sayfada soru yoksa (kapak, açıklama sayfası) yalnızca şunu yaz: {"bos":true
 let pdfDenendi=false;
 async function pdfGeriYukle(){if(pdfDenendi)return;pdfDenendi=true;await pListeYukle();pListeCiz();const it=PDFS.slice().sort((a,b)=>(b.acildi||b.tarih)-(a.acildi||a.tarih))[0];if(it)pAc(it.id)}
 setPM('hizli');
+/* ---------- Ders izle: YouTube + PDF yan yana, Ophelia otomatik not alır ---------- */
+const IZ_SEG=300;                 // otomatik notlar 5 dakikalık parçalarla alınır
+let IZ=(()=>{try{return JSON.parse(localStorage.getItem('oph-izle'))||{}}catch(_){return{}}})();IZ.v=IZ.v||{};
+const izKaydetLS=()=>{try{localStorage.setItem('oph-izle',JSON.stringify(IZ))}catch(_){}};
+let izOyn=null,izId=null,izSonT=0,izKuyruk=[],izMesgul=false,izHata=false,izTik=null,pdfEv=null;
+const ytId=u=>{u=String(u||'').trim();if(/^[\w-]{11}$/.test(u))return u;try{const x=new URL(u);if(/youtu\.be$/.test(x.hostname))return x.pathname.slice(1,12);if(/youtube(-nocookie)?\.com$/.test(x.hostname.replace(/^(www|m|music)\./,''))){if(x.searchParams.get('v'))return x.searchParams.get('v').slice(0,11);const m=x.pathname.match(/\/(embed|shorts|live|v)\/([\w-]{11})/);if(m)return m[2]}}catch(_){}return null};
+const ytT=u=>{try{const t=new URL(u).searchParams.get('t')||'';if(/^\d+$/.test(t))return+t;const m=t.match(/(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?/);return m?(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0):0}catch(_){return 0}};
+const sure=t=>{t=Math.max(0,Math.floor(t));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
+const sn=x=>{const p=x.split(':').map(Number);return p.reduce((a,b)=>a*60+b,0)};
+function izleYerlestir(ac){
+  const b=$('#pdfbox');if(!b)return;
+  if(!pdfEv)pdfEv={p:b.parentNode,n:b.nextSibling};
+  const icinde=$('#izPdf').contains(b);
+  if(ac&&!icinde){$('#izPdf').appendChild(b);$('#pdfbaslik').textContent='📒 Çözeceğin PDF';$('#tooptik').hidden=true;izYonAyarla();izSonCiz();
+    if(!izId&&IZ.son)izAc(IZ.son,null,false);
+    if(pDoc&&pAktif)pAc(pAktif);else pdfGeriYukle()}
+  else if(!ac&&icinde){pdfEv.p.insertBefore(b,pdfEv.n);$('#pdfbaslik').textContent=pmode==='banka'?'Soru bankalarım':'2. Kitapçığı ya da soru bankasını yükle';if(pDoc&&pAktif)pAc(pAktif);try{izOyn?.pauseVideo?.()}catch(_){}}
+}
+function izYonAyarla(){const y=LS('oph-izyon');$('#iz').classList.toggle('alt',y?y==='alt':innerWidth<900||innerHeight>innerWidth*1.15)}
+$('#izYon').onclick=()=>{const alt=!$('#iz').classList.contains('alt');LS('oph-izyon',alt?'alt':'yan');izYonAyarla();if(pDoc&&pAktif)pAc(pAktif)};
+let ytYuk=null;
+function ytApi(){if(window.YT?.Player)return Promise.resolve();return ytYuk||(ytYuk=new Promise((r,j)=>{const o=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{o?.();r()};const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{ytYuk=null;j(new Error('YouTube yüklenemedi'))};document.head.appendChild(sc)}))}
+function izKayit(id){return IZ.v[id]=IZ.v[id]||{t:0,kap:0,notlar:[],ad:'',tarih:Date.now()}}
+async function izAc(id,bas,oynat=true){
+  izId=id;const k=izKayit(id);k.tarih=Date.now();IZ.son=id;izKaydetLS();izKuyruk=[];izHata=false;
+  if(bas==null)bas=k.t||0;izSonT=bas;if(bas<k.kap-5||bas>k.kap+30)k.kap=Math.floor(bas);
+  $('#izBos').hidden=true;izNotCiz();izSonCiz();$('#izDurum').textContent='';
+  try{await ytApi()}catch(e){$('#izBos').hidden=false;$('#izBos').textContent='YouTube oynatıcısı yüklenemedi. İnternet bağlantını kontrol et.';return}
+  if(izOyn?.loadVideoById){oynat?izOyn.loadVideoById({videoId:id,startSeconds:bas}):izOyn.cueVideoById({videoId:id,startSeconds:bas});return}
+  izOyn=new YT.Player('izPlayer',{host:'https://www.youtube-nocookie.com',videoId:id,playerVars:{start:Math.floor(bas),rel:0,playsinline:1,modestbranding:1},
+    events:{onReady:()=>{if(oynat)izOyn.playVideo()},onStateChange:e=>{if(e.data===1){izAdAl();izBaslat()}if(e.data===0)izBitti()},
+      onError:e=>{$('#izDurum').textContent=e.data===101||e.data===150?'Bu videonun sahibi başka sitelerde oynatılmasına izin vermiyor; YouTube\'da açman gerekiyor.':'Bu video açılamadı (bağlantıyı kontrol et).'}}});
+}
+function izAdAl(){try{const d=izOyn.getVideoData?.();if(d?.title&&izId){const k=izKayit(izId);if(k.ad!==d.title){k.ad=d.title;izKaydetLS();izSonCiz()}}}catch(_){}}
+function izBaslat(){if(izTik)return;izTik=setInterval(izDongu,4000)}
+function izDongu(){
+  if(!izOyn?.getCurrentTime||!izId)return;const st=izOyn.getPlayerState?.();const t=izOyn.getCurrentTime()||0;const k=izKayit(izId);
+  k.t=Math.floor(t);
+  if(st===1){
+    if(t>izSonT+20){if(izSonT-k.kap>60)izSira(k.kap,izSonT);k.kap=Math.floor(t)}   // ileri atladıysa izlenmeyen kısmı atla
+    else if(t<k.kap-5)k.kap=Math.floor(t);                                          // geri sardıysa oradan devam
+    izSonT=t;
+    if($('#izOto').checked&&t-k.kap>=IZ_SEG){izSira(k.kap,k.kap+IZ_SEG);k.kap+=IZ_SEG}
+  }
+  izKaydetLS();
+}
+function izBitti(){const k=izKayit(izId);const d=izOyn.getDuration?.()||0;if($('#izOto').checked&&d-k.kap>20){izSira(k.kap,d);k.kap=Math.floor(d)}izKaydetLS()}
+$('#izSimdi').onclick=()=>{if(!izId){$('#izDurum').textContent='Önce bir video aç.';return}const k=izKayit(izId);const t=izOyn?.getCurrentTime?.()||k.t;if(t-k.kap<15){$('#izDurum').textContent='Son nottan bu yana not alınacak kadar izlemedin.';return}izHata=false;izSira(k.kap,t);k.kap=Math.floor(t);izKaydetLS()};
+function izSira(a,b){if(b-a<10)return;izKuyruk.push({id:izId,a:Math.floor(a),b:Math.ceil(b)});izIsle()}
+async function izIsle(){
+  if(izMesgul||!izKuyruk.length||izHata)return;izMesgul=true;const is=izKuyruk.shift();const d=$('#izDurum');
+  d.textContent=`✨ Ophelia ${sure(is.a)}–${sure(is.b)} arasını dinleyip not alıyor…`;
+  try{
+    const txt=await gem({video:{uri:'https://www.youtube.com/watch?v='+is.id,start:is.a,end:is.b},timeout:150000,models:['gemini-flash-latest'],
+      messages:[{role:'user',content:`Bu, YKS'ye (TYT/AYT) hazırlanan bir öğrencinin izlediği ders anlatım videosunun ${sure(is.a)} ile ${sure(is.b)} arası. Öğrencinin defterine girecek kısa ve net Türkçe ders notları çıkar.
+- Sadece bu aralıktaki önemli yerler: tanımlar, kurallar, formüller (LaTeX ile, $...$ içinde), hocanın vurguladığı ipuçları ve tuzaklar, çözülen örnek sorunun mantığı.
+- Her maddeyi "- " ile başlat ve başına o yerin videodaki zamanını köşeli parantezle yaz, videonun en başından itibaren sayarak, örnek: - [12:34] ...
+- 3-8 madde yaz, her madde tek cümle ya da kısa bir formül olsun. Giriş/kapanış cümlesi yazma.
+- Bu aralıkta ders içeriği yoksa (reklam, sohbet, tanıtım) sadece YOK yaz.`}]});
+    let m=(txt||'').trim();
+    if(!m||/^YOK\.?$/i.test(m)){d.textContent=`${sure(is.a)}–${sure(is.b)} arasında not alınacak ders içeriği yoktu.`}
+    else{
+      const ts=[...m.matchAll(/\[(\d{1,2}(?::\d{2}){1,2})\]/g)].map(x=>sn(x[1]));
+      if(is.a>0&&ts.length&&Math.min(...ts)<is.a-5)m=m.replace(/\[(\d{1,2}(?::\d{2}){1,2})\]/g,(_,x)=>'['+sure(sn(x)+is.a)+']');   // model zamanı parçanın başından saydıysa düzelt
+      izKayit(is.id).notlar.push({a:is.a,b:is.b,md:m});izKaydetLS();if(is.id===izId)izNotCiz();d.textContent=`✓ ${sure(is.a)}–${sure(is.b)} notları eklendi.`}
+  }catch(e){
+    izHata=true;izKuyruk.unshift(is);
+    d.textContent=(e.code==='http'&&/youtube|video|file/i.test(e.message)?'Ophelia bu videoyu açamadı; video herkese açık olmalı. ':'')+(e.message||'Not alınamadı.')+' "📝 Şimdiye kadarını not al" ile tekrar deneyebilirsin.';
+  }
+  izMesgul=false;if(!izHata)izIsle();
+}
+const izSimdiEski=$('#izSimdi').onclick;$('#izSimdi').onclick=()=>{if(izHata&&izKuyruk.length){izHata=false;izIsle();return}izSimdiEski()};
+$('#izIsaret').addEventListener('submit',e=>{e.preventDefault();if(!izId){$('#izDurum').textContent='Önce bir video aç.';return}
+  const t=Math.floor(izOyn?.getCurrentTime?.()||izKayit(izId).t);const yaz=$('#izIsMetin').value.trim();
+  izKayit(izId).notlar.push({a:t,b:t,el:1,md:`- [${sure(t)}] ${yaz||'📌 Burayı işaretledim'}`});izKaydetLS();$('#izIsMetin').value='';izNotCiz()});
+function izNotCiz(){
+  const k=izId?izKayit(izId):null,L=(k?.notlar||[]).slice().sort((x,y)=>x.a-y.a),box=$('#izNotlar');
+  $('#izSay').textContent=L.length?'('+L.length+')':'';$('#izKaydet').hidden=$('#izTemizle').hidden=!L.length;
+  box.innerHTML=L.length?L.map(n=>`<div class="iz-blok${n.el?' el':''}"><h5>${n.el?'Senin notun':sure(n.a)+' – '+sure(n.b)}</h5>${md(n.md).replace(/\[(\d{1,2}(?::\d{2}){1,2})\]/g,(_,x)=>`<button type="button" class="ts" data-t="${sn(x)}">${x}</button>`)}</div>`).join(''):`<p class="note">${izId?'Ophelia her 5 dakikada bir izlediğin kısmın notunu buraya ekler. Kendi notunu da "İşaretle" ile ekleyebilirsin.':'Video açınca notlar burada birikir.'}</p>`;
+  tex(box);
+}
+$('#izNotlar').addEventListener('click',e=>{const b=e.target.closest('.ts');if(!b||!izOyn?.seekTo)return;izOyn.seekTo(+b.dataset.t,true);izSonT=+b.dataset.t;izOyn.playVideo?.()});
+$('#izKaydet').onclick=()=>{const k=izKayit(izId);const L=k.notlar.slice().sort((x,y)=>x.a-y.a);
+  notEkle({tur:'v',ders:'🎬 Video',baslik:'🎬 '+(k.ad||'Ders videosu'),metin:L.map(n=>n.md).join('\n')+`\n\n[Videoyu YouTube'da aç](https://www.youtube.com/watch?v=${izId})`});
+  $('#izDurum').textContent='✓ Notlar → Notlar sekmesine kaydedildi (🎬 Videolar).'};
+let izSilOnay=0;$('#izTemizle').onclick=()=>{if(Date.now()-izSilOnay>3000){izSilOnay=Date.now();$('#izTemizle').textContent='Emin misin? Tekrar bas';setTimeout(()=>$('#izTemizle').textContent='Notları sil',3000);return}
+  const k=izKayit(izId);k.notlar=[];k.kap=Math.floor(izOyn?.getCurrentTime?.()||0);izKaydetLS();izNotCiz();$('#izTemizle').textContent='Notları sil'};
+function izSonCiz(){const L=Object.entries(IZ.v).sort((a,b)=>b[1].tarih-a[1].tarih).slice(0,6);
+  $('#izSon').innerHTML=L.map(([id,k])=>`<button type="button" data-iz="${esc(id)}"${id===izId?' aria-current="true"':''}>${id===izId?'▶ ':''}${esc(k.ad||'Video '+id)}${k.t?' · '+sure(k.t):''}</button>`).join('')}
+$('#izSon').addEventListener('click',e=>{const b=e.target.closest('[data-iz]');if(b&&b.dataset.iz!==izId)izAc(b.dataset.iz)});
+$('#izForm').addEventListener('submit',e=>{e.preventDefault();const u=$('#izUrl').value;const id=ytId(u);if(!id){$('#izDurum').textContent='Bu bir YouTube bağlantısına benzemiyor.';$('#izNotKutu').open=true;return}$('#izUrl').value='';izAc(id,ytT(u)||null)});
+try{$('#izOto').checked=LS('oph-izoto')!=='0'}catch(_){}
+$('#izOto').onchange=()=>{LS('oph-izoto',$('#izOto').checked?'1':'0');if(izId&&$('#izOto').checked){const k=izKayit(izId);k.kap=Math.floor(izOyn?.getCurrentTime?.()||k.t);izKaydetLS()}};
+if(matchMedia('(max-width:760px)').matches)$('#izNotKutu').open=false;
+addEventListener('pagehide',()=>{try{if(izId&&izOyn?.getCurrentTime){izKayit(izId).t=Math.floor(izOyn.getCurrentTime());izKaydetLS()}}catch(_){}});
+
 
 /* kitaplık */
 const KITAP=[
