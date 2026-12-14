@@ -412,6 +412,8 @@ aside h3{font-size:17px;margin-bottom:8px}
     <div class="box" id="proxybox" style="display:none">
       <h3>Bağlantı</h3>
       <p>Bu sürümde yapay zeka bağlantısı uygulamayı yayınlayan kişi tarafından sağlanıyor; anahtar girmene gerek yok.</p>
+      <button class="btn" id="ptest" type="button">Bağlantıyı test et</button>
+      <p id="pmsg" class="note" style="font-size:14px;margin-top:10px;overflow-wrap:anywhere"></p>
     </div>
     <div class="box">
       <h3>Model</h3>
@@ -499,9 +501,13 @@ async function gem({system,messages,images=[],json=false,onText}){
   const headers={'Content-Type':'application/json'};
   if(!CFG.proxy)headers['x-goog-api-key']=getKey();
   let res;
-  try{res=await fetch(base+path,{method:'POST',headers,body:JSON.stringify(body)})}catch(e){throw new AIErr('net','İnternete bağlanılamadı. Bağlantını kontrol edip tekrar dene.')}
+  try{res=await fetch(base+path,{method:'POST',headers,body:JSON.stringify(body)})}catch(e){
+    if(!navigator.onLine)throw new AIErr('net','İnternet bağlantın yok gibi görünüyor.');
+    throw new AIErr('net',CFG.proxy?'Sunucuya ulaşılamadı ('+CFG.proxy+'). Cloudflare\'de worker kodunun güncel olduğundan ve Deploy edildiğinden emin ol. Bu sayfanın adresi: '+location.origin:'İnternete bağlanılamadı. Bağlantını kontrol edip tekrar dene.');
+  }
   if(!res.ok){
     let msg='';try{msg=(await res.json())?.error?.message||''}catch(e){}
+    if(CFG.proxy&&msg&&/izinli|ALLOWED_ORIGIN|GEMINI_KEY|Sunucu|POST|yol/.test(msg))throw new AIErr('proxy','Sunucu: '+msg);
     if(res.status===429)throw new AIErr('quota',"Ücretsiz kota şimdilik doldu. Biraz bekle ya da Ayarlar'dan Flash-Lite modelini seç.");
     if((res.status===400&&/api key/i.test(msg))||res.status===401)throw new AIErr('key',"API anahtarı geçersiz görünüyor. Ayarlar'dan kontrol et.");
     if(res.status===403)throw new AIErr('key',"Bu anahtarın Gemini API izni yok. Ayarlar'dan yeni bir anahtar dene.");
@@ -869,6 +875,12 @@ function needKey(){
   show('ayar');$('#keymsg').textContent='Koçu kullanmak için önce ücretsiz Gemini anahtarını buraya gir.';$('#key').focus();
 }
 if(CFG.proxy){$('#keybox').style.display='none';$('#proxybox').style.display='block'}
+$('#ptest').addEventListener('click',async()=>{
+  const m=$('#pmsg');m.textContent='Deneniyor… (sayfa adresi: '+location.origin+')';$('#ptest').disabled=true;
+  try{await gem({messages:[{role:'user',content:'Sadece "hazır" yaz.'}]});m.textContent='✓ Bağlantı çalışıyor. Koçla konuşabilirsin.'}
+  catch(e){m.textContent='✗ '+e.message}
+  $('#ptest').disabled=false;
+});
 $('#key').value=getKey();
 $('#keyshow').addEventListener('click',()=>{const k=$('#key');const sh=k.type==='password';k.type=sh?'text':'password';$('#keyshow').textContent=sh?'Gizle':'Göster'});
 $('#keysave').addEventListener('click',async()=>{
