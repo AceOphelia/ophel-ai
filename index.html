@@ -340,6 +340,7 @@ aside h3{font-size:17px;margin-bottom:8px}
           <div class="kt-g" id="krenk"></div>
           <label class="kt-g kt-k">Kalınlık<input type="range" id="kkal" min="1" max="12" value="3"></label>
           <div class="kt-g"><button type="button" id="kgeri">↶ Geri al</button><button type="button" id="ktemiz">Sayfayı temizle</button></div>
+          <div class="kt-g kt-z" aria-label="Yakınlaştır"><button type="button" id="kzeksi" aria-label="Uzaklaştır">−</button><button type="button" id="kzsifir" title="Sayfaya sığdır">100%</button><button type="button" id="kzarti" aria-label="Yakınlaştır">+</button></div>
         </div>
         <div id="pdfv"></div>
       </div>
@@ -433,6 +434,34 @@ blockquote{margin:8px 0;padding:6px 12px;border-inline-start:3px solid var(--gol
 .iz-p #pdfbox{margin:0}
 .iz.alt{grid-template-columns:minmax(0,1fr)}.iz.alt .iz-v{position:static;max-height:none}.iz.alt .iz-not{max-height:45vh}
 .iz.alt .iz-p{position:static;height:64vh}
+.iz-ayir{display:none}
+/* Geniş ekran: tablet ve bilgisayarda tüm ekranı video + PDF kaplar */
+html.izgenis,html.izgenis body{overflow:hidden;height:100%}
+html.izgenis #v-izle{position:fixed;inset:0;z-index:60;margin:0;border-radius:0;display:flex;flex-direction:column;gap:6px;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:rgba(7,14,12,.97)}
+html.izgenis #v-izle>h2,html.izgenis #v-izle>.lead{display:none}
+html.izgenis .iz-ara{margin:0;flex-wrap:nowrap}html.izgenis .iz-ara input{min-width:0;flex:1 1 auto}
+html.izgenis .iz-ara .btn{min-height:40px;padding:6px 12px;white-space:nowrap}
+html.izgenis .iz-son{margin:0;flex-wrap:nowrap;overflow-x:auto}
+html.izgenis .iz{flex:1;min-height:0;grid-template-columns:calc(var(--izp,48)*1%) 14px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0}
+html.izgenis .iz-v{position:static;max-height:none;height:100%;min-height:0}
+html.izgenis .iz-not{flex:1;max-height:none}
+html.izgenis .iz-p{position:static;height:100%}
+html.izgenis .iz-ayir{display:flex;align-items:center;justify-content:center;cursor:col-resize;touch-action:none}
+html.izgenis .iz-ayir span{width:5px;height:64px;border-radius:99px;background:rgba(233,201,122,.55)}
+html.izgenis .iz.alt{grid-template-columns:minmax(0,1fr);grid-template-rows:calc(var(--izp,36)*1%) 14px minmax(0,1fr)}
+html.izgenis .iz.alt .iz-v{flex-direction:row;container-type:size;align-items:flex-start}
+html.izgenis .iz.alt .iz-oyn{height:auto;width:min(66cqw,calc(100cqh * 16 / 9));aspect-ratio:16/9}
+html.izgenis .iz.alt .iz-not{height:100%}
+html.izgenis .iz.alt .iz-p{height:100%}
+html.izgenis .iz.alt .iz-not{max-height:none;min-width:0}
+html.izgenis .iz.alt .iz-ayir{cursor:row-resize}html.izgenis .iz.alt .iz-ayir span{width:64px;height:5px}
+.iz.surukle iframe{pointer-events:none}
+html.izgenis #pdfbox>h3,html.izgenis #pdfmsg{display:none}
+html.izgenis #pdfbox{padding:8px 10px}
+html.izgenis #pdfbox>.row,html.izgenis #pdfbox>.plist,html.izgenis #pdfbox>.pgit:not([hidden]){display:inline-flex;vertical-align:middle;margin:2px 8px 2px 0}
+html.izgenis #pdfbox .pk button{min-height:38px}html.izgenis #pdfbox .pk .pa small{display:none}
+html.izgenis #pdfbox .ktool{margin-top:6px}
+html.izgenis #izGenis{color:var(--gold);border-color:var(--gold)}
 .plist{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
 .pk{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
 .pk button{border:0;background:none;min-height:42px;padding:4px 12px;font-size:14px;text-align:start}
@@ -443,7 +472,9 @@ blockquote{margin:8px 0;padding:6px 12px;border-inline-start:3px solid var(--gol
 .steps{margin:6px 0 8px;padding-inline-start:22px}.steps li{margin:4px 0}.steps a{color:var(--gold)}
 .cgrid{display:grid;gap:16px}
 @media(min-width:1000px){.cgrid.has{grid-template-columns:minmax(0,1fr) 400px;align-items:start}.cgrid.has #optcol{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}.cgrid.has .og{grid-template-columns:1fr}}
-#pdfv{display:grid;gap:14px;margin-top:12px}
+#pdfv{display:grid;gap:14px;margin-top:12px;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+#pdfv .pg{width:calc(var(--pz,1) * 100%)}
+.kt-z button{min-width:44px;font-weight:700}.kt-z #kzsifir{min-width:64px}
 .pg{position:relative;background:#fff;border-radius:10px;overflow:hidden;min-height:200px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .pg canvas{display:block;width:100%;height:auto}
 .pg canvas.cz{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y pinch-zoom}
@@ -581,7 +612,7 @@ html.kkilit,html.kkilit body{overscroll-behavior:none}
 <section class="view" id="v-izle">
   <h2>Ders izle</h2>
   <p class="lead">YouTube'daki ders anlatımını bir yanda izle, öbür yanda soru bankanı ya da kitapçığını aç ve kalemle çöz. Ophelia sen izlerken önemli yerleri zamanıyla birlikte not alır; zamana dokununca video oraya gider.</p>
-  <form class="iz-ara" id="izForm"><input id="izUrl" type="url" inputmode="url" autocomplete="off" placeholder="YouTube bağlantısını yapıştır" aria-label="YouTube bağlantısı"><button class="btn" type="submit">Aç</button><button class="btn ghost" type="button" id="izYon">⇆ Yerleşim</button></form>
+  <form class="iz-ara" id="izForm"><input id="izUrl" type="url" inputmode="url" autocomplete="off" placeholder="YouTube bağlantısını yapıştır" aria-label="YouTube bağlantısı"><button class="btn" type="submit">Aç</button><button class="btn ghost" type="button" id="izYon">⇆ Yerleşim</button><button class="btn ghost" type="button" id="izGenis">⛶ Geniş ekran</button></form>
   <div class="iz-son" id="izSon"></div>
   <div class="iz" id="iz">
     <div class="iz-v">
@@ -595,6 +626,7 @@ html.kkilit,html.kkilit body{overscroll-behavior:none}
         <div class="row" style="justify-content:start"><button class="btn" type="button" id="izKaydet" hidden>📒 Notlarıma kaydet</button><button class="btn ghost" type="button" id="izTemizle" hidden>Notları sil</button></div>
       </details>
     </div>
+    <div class="iz-ayir" id="izAyir" role="separator" aria-label="Bölmeleri boyutlandır" title="Sürükle: video ve PDF alanını ayarla"><span></span></div>
     <div class="iz-p" id="izPdf"></div>
   </div>
 </section>
@@ -1449,7 +1481,7 @@ const kKilitli=()=>typeof kmod!=='undefined'&&kmod!=='gez'&&!!$('#pdfbox').offse
 document.addEventListener('touchmove',e=>{if(kKilitli()&&!e.target.closest('input[type=range]'))e.preventDefault()},{passive:false});
 document.addEventListener('gesturestart',e=>{if(kKilitli())e.preventDefault()});
 function kKatman(el,c,i){
-  const cz=document.createElement('canvas');cz.className='cz';cz.width=c.width;cz.height=c.height;el.insertBefore(cz,c.nextSibling);
+  const cz=document.createElement('canvas');cz.className='cz';const f=Math.min(1,Math.sqrt(5e6/(c.width*c.height)));cz.width=Math.round(c.width*f);cz.height=Math.round(c.height*f);el.insertBefore(cz,c.nextSibling);
   kYeniden(cz,i);let st=null,pid=null;
   const nokta=e=>{const r=cz.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
   cz.addEventListener('pointerdown',e=>{
@@ -1478,7 +1510,7 @@ let kTemizOnay=false;
 $('#ktemiz').onclick=e=>{const sy=gorunenSayfa();if(sy!=null)kSon=sy;if(kSon==null)return;if(!kTemizOnay){kTemizOnay=true;e.target.textContent='Emin misin?';setTimeout(()=>{kTemizOnay=false;e.target.textContent='Sayfayı temizle'},2500);return}
   kTemizOnay=false;e.target.textContent='Sayfayı temizle';CIZ[kSon]=[];const el=document.querySelector(`#pdfv .pg[data-p="${kSon}"]`);if(el?._cz)kYeniden(el._cz,kSon);kSakla()};
 window.ophelKalem={cizim:()=>CIZ,resim:(el,c)=>sayfaResmi(el,c)};   // test ve hata ayıklama için
-function sayfaResmi(el,c){const t=document.createElement('canvas');t.width=c.width;t.height=c.height;const g=t.getContext('2d');g.drawImage(c,0,0);if(el._cz)g.drawImage(el._cz,0,0);return t}
+function sayfaResmi(el,c){const t=document.createElement('canvas');t.width=c.width;t.height=c.height;const g=t.getContext('2d');g.drawImage(c,0,0);if(el._cz)g.drawImage(el._cz,0,0,t.width,t.height);return t}
 // PDF kütüphanesi: her dosya IndexedDB'de ayrı saklanır (boyut sınırı yok; tarayıcının depolama alanı kadar)
 let PDFS=[],pAktif=null,pDoc=null,pOran=1.414,pGeriObs=null,pSonKaydet=0;
 const mb=b=>b>=1048576?(b/1048576).toLocaleString('tr-TR',{maximumFractionDigits:1})+' MB':Math.max(1,Math.round(b/1024))+' KB';
@@ -1522,6 +1554,7 @@ async function pdfGoster(blob,it){
     for(let i=1;i<=doc.numPages;i++){const d=document.createElement('div');d.className='pg';d.dataset.p=i;d.style.aspectRatio='1/'+pOran;d.innerHTML=`<div class="ld">${i}. sayfa yükleniyor…</div><span class="pn">${i}. sayfa</span>`;
       const sb=document.createElement('button');sb.type='button';sb.className='btn sim';sb.textContent='✨ Bu sayfaya benzer sorular';sb.disabled=true;
       const kutu=document.createElement('div');kutu.className='simq';kutu.addEventListener('click',qsClick);frag.append(d,sb,kutu)}
+    v.style.setProperty('--pz',pz);pzGoster();
     v.appendChild(frag);v.querySelectorAll('.pg').forEach(d=>{pdfObs.observe(d);pGeriObs.observe(d)});
     if(it.son>1)setTimeout(()=>sayfayaGit(it.son,false),60);
   }catch(err){m.textContent='Bu PDF açılamadı: '+(err?.message||'bilinmeyen hata')}
@@ -1531,14 +1564,43 @@ const pKok=()=>$('#izPdf').contains($('#pdfbox'))?$('#izPdf'):null;
 addEventListener('scroll',()=>{if(!pAktif||!$('#pdfbox').offsetParent)return;clearTimeout(pSonKaydet);pSonKaydet=setTimeout(()=>{
   const K=pKok()?.getBoundingClientRect()||{top:0,bottom:innerHeight};let n=0,m=0;for(const e of document.querySelectorAll('#pdfv .pg')){const r=e.getBoundingClientRect();if(r.bottom<K.top)continue;if(r.top>K.bottom)break;const g=Math.min(K.bottom,r.bottom)-Math.max(K.top,r.top);if(g>m){m=g;n=+e.dataset.p}}
   const it=PDFS.find(x=>x.id===pAktif);if(it&&n&&it.son!==n){it.son=n;$('#pgno').value=n;pListeKaydet();pListeCiz()}},500)},{passive:true,capture:true});
-function sayfaBirak(el){if(el.dataset.ok!=='2')return;el.style.height=el.offsetHeight+'px';el.querySelectorAll('canvas').forEach(c=>{c.width=c.height=0;c.remove()});el.querySelector('.po')?.remove();el._cz=null;el.dataset.ok='';el.insertAdjacentHTML('afterbegin',`<div class="ld">${el.dataset.p}. sayfa</div>`)}
+function sayfaBirak(el){if(el.dataset.ok!=='2')return;el.querySelectorAll('canvas').forEach(c=>{c.width=c.height=0;c.remove()});el.querySelector('.po')?.remove();el._cz=null;el.dataset.ok='';el.insertAdjacentHTML('afterbegin',`<div class="ld">${el.dataset.p}. sayfa</div>`)}
+// Yakınlaştırma: düğmeler, iki parmakla sıkıştırma (Kaydır modunda), Ctrl + tekerlek
+const ZOOM=[1,1.25,1.5,1.75,2,2.5,3];let pz=Math.min(3,Math.max(1,+LS('oph-pzoom')||1)),pzT=null;
+function pzGoster(){$('#kzsifir').textContent=Math.round(pz*100)+'%';$('#kzeksi').disabled=pz<=1;$('#kzarti').disabled=pz>=3}
+function pzAyarla(z,cx,cy,yenidenCiz=true){
+  z=Math.min(3,Math.max(1,z));const v=$('#pdfv');if(!v)return;
+  const kok=pKok(),R0=kok?kok.getBoundingClientRect():{top:0,height:innerHeight},vr=v.getBoundingClientRect();
+  cx=cx??vr.left+v.clientWidth/2;cy=cy??R0.top+R0.height/2;
+  const eski=pz,fx=(v.scrollLeft+cx-vr.left),dyIc=cy-vr.top;      // odak noktası yerinde kalsın
+  pz=z;v.style.setProperty('--pz',z);pzGoster();
+  const k=z/eski;v.scrollLeft=Math.max(0,fx*k-(cx-vr.left));
+  const fark=dyIc*(k-1);if(kok)kok.scrollTop+=fark;else scrollBy(0,fark);
+  if(yenidenCiz){LS('oph-pzoom',String(z));clearTimeout(pzT);pzT=setTimeout(pNetlestir,250)}
+}
+function pNetlestir(){   // yakınlaşınca görünen sayfaları yeni boyutta, net olarak yeniden çiz
+  document.querySelectorAll('#pdfv .pg').forEach(el=>{const w=el.clientWidth;if(el.dataset.ok==='2'&&el._w&&Math.abs(w-el._w)/el._w>.12){sayfaBirak(el);if(pdfObs){pdfObs.unobserve(el);pdfObs.observe(el)}}})}
+$('#kzarti').onclick=()=>pzAyarla(ZOOM.find(z=>z>pz+.01)||3);
+$('#kzeksi').onclick=()=>pzAyarla([...ZOOM].reverse().find(z=>z<pz-.01)||1);
+$('#kzsifir').onclick=()=>pzAyarla(1);
+$('#pdfv').addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();pzAyarla(pz*Math.exp(-e.deltaY*.002),e.clientX,e.clientY)},{passive:false});
+{let pin=null;const v=$('#pdfv');const mesafe=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  v.addEventListener('touchstart',e=>{if(e.touches.length===2&&kmod==='gez'){pin={d:mesafe(e.touches),z:pz}}},{passive:true});
+  v.addEventListener('touchmove',e=>{if(!pin||e.touches.length!==2)return;e.preventDefault();const t=e.touches;pzAyarla(pin.z*mesafe(t)/pin.d,(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2,false)},{passive:false});
+  v.addEventListener('touchend',e=>{if(pin&&e.touches.length<2){pin=null;LS('oph-pzoom',String(pz));clearTimeout(pzT);pzT=setTimeout(pNetlestir,150)}});
+  // Safari (iPad) kendi sıkıştırma olayını da gönderir
+  let gz=null;v.addEventListener('gesturestart',e=>{if(kmod!=='gez')return;e.preventDefault();gz=pz});
+  v.addEventListener('gesturechange',e=>{if(gz==null)return;e.preventDefault();pzAyarla(gz*e.scale,e.clientX,e.clientY,false)});
+  v.addEventListener('gestureend',e=>{if(gz==null)return;gz=null;LS('oph-pzoom',String(pz));clearTimeout(pzT);pzT=setTimeout(pNetlestir,150)});}
+// bölme genişliği değişince (yerleşim, döndürme) sayfaları netleştir
+try{new ResizeObserver(()=>{clearTimeout(pzT);pzT=setTimeout(pNetlestir,300)}).observe($('#pdfv'))}catch(_){}
 function sayfayaGit(n,yumusak=true){const el=document.querySelector(`#pdfv .pg[data-p="${n}"]`);if(el)el.scrollIntoView({behavior:yumusak?'smooth':'auto',block:'start'})}
 $('#pggo').onclick=()=>{const n=+$('#pgno').value;if(n>=1)sayfayaGit(Math.min(n,pDoc?.numPages||n))};
 $('#pgno').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#pggo').click()}});
 async function sayfaCiz(doc,i,el){
-  try{const pg=await doc.getPage(i);const w=el.clientWidth||600;const vp0=pg.getViewport({scale:1});const sc=Math.min(3,(w*Math.min(2,devicePixelRatio||1))/vp0.width);const vp=pg.getViewport({scale:sc});
+  try{const pg=await doc.getPage(i);const w=el.clientWidth||600;const vp0=pg.getViewport({scale:1});let sc=w*Math.min(3,Math.max(2,devicePixelRatio||1))/vp0.width;const ALAN=1e7;if(vp0.width*vp0.height*sc*sc>ALAN)sc=Math.sqrt(ALAN/(vp0.width*vp0.height));const vp=pg.getViewport({scale:sc});el._w=w;
     const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
-    if(el.dataset.ok!=='1')return;el.querySelector('.ld')?.remove();el.style.height='';el.style.aspectRatio='';el.prepend(c);kKatman(el,c,i);el.dataset.ok='2';
+    if(el.dataset.ok!=='1'){c.width=c.height=0;return}el.querySelector('.ld')?.remove();el.style.height='';el.style.aspectRatio=c.width+'/'+c.height;el.prepend(c);kKatman(el,c,i);el.dataset.ok='2';
     const b=document.createElement('button');b.type='button';b.className='po';b.textContent="📸 Ophelia'ya sor";
     b.onclick=()=>sayfaResmi(el,c).toBlob(bl=>{if(!bl)return;setImg(new File([bl],`sayfa-${i}.jpg`,{type:'image/jpeg'}));show('sohbet');$('#q').value=`Bu, çalıştığım kitabın ${i}. sayfası. … numaralı soruyu adım adım çözer misin?`;scrollTo({top:document.documentElement.scrollHeight});setTimeout(()=>{const q=$('#q');q.focus();const k=q.value.indexOf('…');q.setSelectionRange(k,k+1)},300)},'image/jpeg',.9);
     el.appendChild(b);
@@ -1600,13 +1662,36 @@ function izleYerlestir(ac){
   const b=$('#pdfbox');if(!b)return;
   if(!pdfEv)pdfEv={p:b.parentNode,n:b.nextSibling};
   const icinde=$('#izPdf').contains(b);
+  if(ac){const g=LS('oph-izgenis');izGenisAyarla(g?g==='1':tablet())}else if(document.documentElement.classList.contains('izgenis'))izGenisAyarla(false);
   if(ac&&!icinde){$('#izPdf').appendChild(b);$('#pdfbaslik').textContent='📒 Çözeceğin PDF';$('#tooptik').hidden=true;izYonAyarla();izSonCiz();
     if(!izId&&IZ.son)izAc(IZ.son,null,false);
     if(pDoc&&pAktif)pAc(pAktif);else pdfGeriYukle()}
   else if(!ac&&icinde){pdfEv.p.insertBefore(b,pdfEv.n);$('#pdfbaslik').textContent=pmode==='banka'?'Soru bankalarım':'2. Kitapçığı ya da soru bankasını yükle';if(pDoc&&pAktif)pAc(pAktif);try{izOyn?.pauseVideo?.()}catch(_){}}
 }
-function izYonAyarla(){const y=LS('oph-izyon');$('#iz').classList.toggle('alt',y?y==='alt':innerWidth<900||innerHeight>innerWidth*1.15)}
-$('#izYon').onclick=()=>{const alt=!$('#iz').classList.contains('alt');LS('oph-izyon',alt?'alt':'yan');izYonAyarla();if(pDoc&&pAktif)pAc(pAktif)};
+const tablet=()=>matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)>=700;
+function izGenisAyarla(ac){
+  const once=document.documentElement.classList.contains('izgenis');
+  document.documentElement.classList.toggle('izgenis',!!ac);
+  $('#izGenis').textContent=ac?'✕ Çık':'⛶ Geniş ekran';
+  if(once!==!!ac){izYonAyarla();izOranUygula();if(pDoc&&pAktif&&$('#izPdf').contains($('#pdfbox')))pAc(pAktif)}
+}
+$('#izGenis').onclick=()=>{const ac=!document.documentElement.classList.contains('izgenis');LS('oph-izgenis',ac?'1':'0');izGenisAyarla(ac)};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.documentElement.classList.contains('izgenis')){LS('oph-izgenis','0');izGenisAyarla(false)}});
+const izOranAnahtar=()=>'oph-izp-'+($('#iz').classList.contains('alt')?'alt':'yan');
+function izOranUygula(){const v=+LS(izOranAnahtar());$('#iz').style.setProperty('--izp',v>=15&&v<=85?v:($('#iz').classList.contains('alt')?36:48))}
+{let sur=null;const ay=$('#izAyir');
+  ay.addEventListener('pointerdown',e=>{e.preventDefault();try{ay.setPointerCapture(e.pointerId)}catch(_){}sur={w:$('#izPdf').clientWidth};$('#iz').classList.add('surukle')});
+  ay.addEventListener('pointermove',e=>{if(!sur)return;const r=$('#iz').getBoundingClientRect(),alt=$('#iz').classList.contains('alt');
+    const v=Math.max(20,Math.min(80,alt?(e.clientY-r.top)/r.height*100:(e.clientX-r.left)/r.width*100));$('#iz').style.setProperty('--izp',v.toFixed(1))});
+  const bit=()=>{if(!sur)return;$('#iz').classList.remove('surukle');LS(izOranAnahtar(),parseFloat($('#iz').style.getPropertyValue('--izp')).toFixed(1));
+    const w=$('#izPdf').clientWidth;if(pDoc&&pAktif&&Math.abs(w-sur.w)/sur.w>.2)pAc(pAktif);sur=null};   // PDF genişliği çok değiştiyse sayfaları net çiz
+  ay.addEventListener('pointerup',bit);ay.addEventListener('pointercancel',bit);
+  ay.addEventListener('dblclick',()=>{LS(izOranAnahtar(),null);izOranUygula()})}
+let izBoyutT=null,izSonYon=null;
+addEventListener('resize',()=>{if(!$('#v-izle').classList.contains('on'))return;clearTimeout(izBoyutT);izBoyutT=setTimeout(()=>{const d=innerHeight>innerWidth;if(d!==izDikey){izDikey=d;izYonZorla=null}const once=$('#iz').classList.contains('alt');izYonAyarla();izOranUygula();if(once!==$('#iz').classList.contains('alt')&&pDoc&&pAktif)pAc(pAktif)},300)});
+let izYonZorla=null,izDikey=innerHeight>innerWidth;
+function izYonAyarla(){const g=document.documentElement.classList.contains('izgenis'),y=LS('oph-izyon');$('#iz').classList.toggle('alt',g?(izYonZorla??innerHeight>innerWidth):(y?y==='alt':innerWidth<900||innerHeight>innerWidth*1.15));izOranUygula()}
+$('#izYon').onclick=()=>{const alt=!$('#iz').classList.contains('alt');if(document.documentElement.classList.contains('izgenis'))izYonZorla=alt;else LS('oph-izyon',alt?'alt':'yan');izYonAyarla();if(pDoc&&pAktif)pAc(pAktif)};
 let ytYuk=null;
 function ytApi(){if(window.YT?.Player)return Promise.resolve();return ytYuk||(ytYuk=new Promise((r,j)=>{const o=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{o?.();r()};const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{ytYuk=null;j(new Error('YouTube yüklenemedi'))};document.head.appendChild(sc)}))}
 function izKayit(id){return IZ.v[id]=IZ.v[id]||{t:0,kap:0,notlar:[],ad:'',tarih:Date.now()}}
