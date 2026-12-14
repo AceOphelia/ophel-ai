@@ -103,6 +103,7 @@ nav button[aria-selected=true]{background:var(--moon);color:#0b1a24;border-color
     <button role="tab" data-v="taktik" aria-selected="false">Taktikler</button>
     <button role="tab" data-v="notlar" aria-selected="false">Notlar</button>
     <button role="tab" data-v="kitap" aria-selected="false">Kitaplık</button>
+    <button role="tab" data-v="kesfet" aria-selected="false">Keşfet</button>
     <button role="tab" data-v="oyun" aria-selected="false">Bahçe</button>
     <button role="tab" data-v="plan" aria-selected="false">Çalışma planı</button>
     <button role="tab" data-v="cihaz" aria-selected="false">Cihazına ekle</button>
@@ -468,7 +469,26 @@ blockquote{margin:8px 0;padding:6px 12px;border-inline-start:3px solid var(--gol
 .bh-hud{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-bottom:10px}
 .bh-hud b{color:var(--gold)}
 .bh-hud .en i{display:inline-block;width:80px;height:8px;border-radius:4px;background:linear-gradient(90deg,#5fd39a var(--e),rgba(255,255,255,.15) var(--e));vertical-align:middle;margin-inline-start:6px}
-.bh-sahne{border-radius:14px;overflow:hidden;border:3px solid #6b4426;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.bh-sahne{position:relative;border-radius:14px;overflow:hidden;border:3px solid #6b4426;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.bh-dlg{position:absolute;left:3%;right:3%;bottom:4%;background:rgba(250,244,228,.97);color:#2b1a12;border:3px solid #6b4426;border-radius:12px;padding:10px 14px 8px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.bh-dlg b{display:block;color:#8c2f3a;font-size:15px}
+.bh-dlg p{margin:4px 0;font-size:clamp(14px,2.2vw,17px);line-height:1.4}
+.bh-dlg small{display:block;text-align:end;color:#6b4426;font-weight:700;animation:yanip 1s ease-in-out infinite alternate}
+@keyframes yanip{from{opacity:.4}to{opacity:1}}
+.bh-mag{position:absolute;inset:6%;background:rgba(14,28,26,.97);border:2px solid var(--gold);border-radius:14px;padding:12px;overflow:auto;display:grid;gap:10px;align-content:start}
+.bh-mag[hidden],.bh-dlg[hidden]{display:none}
+.bh-mh{display:flex;justify-content:space-between;align-items:center}.bh-mh b{color:var(--gold);font-size:18px}
+.bh-mh button{width:40px;height:40px;border:0;background:none;color:var(--ink);font-size:26px}
+.bh-mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.bh-mg button{min-height:50px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:6px 10px;text-align:start;font-size:14px}
+.bh-mg small{display:block;color:var(--mut);font-size:11px}
+.bh-panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:14px 0}
+.bh-gorev,.bh-env{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.bh-gorev>b,.bh-env>b{color:var(--gold)}
+.gv span{font-weight:600}.gv small{display:block;color:var(--mut)}.gv.bitti{opacity:.6}.gv.bitti span{text-decoration:line-through}
+.bh-env{flex-direction:row;flex-wrap:wrap;align-items:center}
+.bh-env span{background:var(--grid);border-radius:999px;padding:3px 10px}
+.bh-env button{min-height:28px;border:1px solid var(--gold);background:none;color:var(--gold);border-radius:999px;padding:0 8px;font-size:12px;margin-inline-start:4px}
 #bh-cv{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:manipulation;outline:none}
 .bh-msg{min-height:1.5em;margin:10px 0;color:var(--gold);font-weight:500}
 .bh-kontrol{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
@@ -487,6 +507,7 @@ blockquote{margin:8px 0;padding:6px 12px;border-inline-start:3px solid var(--gol
 .bh-magaza small{display:block;color:var(--mut);font-size:11px}
 .bh-butonlar{display:flex;gap:8px;flex-wrap:wrap}
 @media(min-width:761px){.bh-ped{display:none}}
+@media(max-width:760px){#v-oyun .lead{display:none}#v-oyun h2{font-size:26px;margin-bottom:4px}.bh-kontrol{flex-direction:column-reverse;align-items:stretch;gap:10px}.bh-ped{margin:0 auto}.bh-msg{margin:6px 0;font-size:14px}.bh-hud{font-size:13px;gap:4px 12px}}
 </style>
 <section class="view" id="v-kitap">
   <h2>Kitaplık</h2>
@@ -506,9 +527,17 @@ blockquote{margin:8px 0;padding:6px 12px;border-inline-start:3px solid var(--gol
   </div>
 </section>
 
+<section class="view" id="v-kesfet">
+  <h2>Keşfet</h2>
+  <p class="lead">Canın sıkıldığında gezin: tablolar, çiçekler, kütüphaneler, gece gökyüzü… Beğendiklerini 📌 ile kendi panona kaydet.</p>
+  <form class="kf-ara" id="kfForm"><input id="kfQ" type="search" placeholder="Ara: ophelia, kütüphane, monet, çiçek…" aria-label="Görsel ara"><button class="btn" type="submit">Ara</button></form>
+  <div class="kf-sek" id="kfSek"></div>
+  <div id="kfAkis"><div class="kf-grid" id="kfGrid"></div><div id="kfSon" class="kf-not"></div></div>
+</section>
+
 <section class="view" id="v-oyun">
   <h2>Ophelia'nın Bahçesi</h2>
-  <p class="lead">Mola zamanı. Toprağı çapala, çiçek ek, her gün sula, açınca topla ve sat. Çalışma odasında bitirdiğin her odak bloğu sana altın kazandırır.</p>
+  <p class="lead">Mola zamanı. Çiftliğini kur, köyü dolaş, köylülerin işlerine yardım et, kedin Pamuk'u bul. Çalışma odasında bitirdiğin her odak bloğu sana altın kazandırır.</p>
   <div class="oyun" id="oyun"></div>
 </section>
 
@@ -687,20 +716,14 @@ blockquote{margin:8px 0;padding:6px 12px;border-inline-start:3px solid var(--gol
 </style>
 <nav id="tabbar" aria-label="Bölümler"><button type="button" data-v="sohbet" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Ophelia</span></button><button type="button" data-v="oda" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/></svg><span>Oda</span></button><button type="button" data-v="pratik" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg><span>Soru</span></button><button type="button" data-v="notlar" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg><span>Notlar</span></button><button type="button" data-v="more" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Daha</span></button></nav>
 <style>
-#kesfetBtn{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:35;writing-mode:vertical-rl;border:1px solid var(--gold);border-right:0;border-radius:14px 0 0 14px;background:rgba(8,16,14,.85);color:var(--gold);font:600 15px Lexend,sans-serif;padding:16px 8px;backdrop-filter:blur(8px)}
-@media(max-width:760px){#kesfetBtn{display:none}}
-#kesfet{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);z-index:60;background:rgba(10,20,18,.97);backdrop-filter:blur(16px);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .28s ease;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
-#kesfet[data-open]{transform:none;box-shadow:-20px 0 60px rgba(0,0,0,.5)}
-.kf-ust{display:flex;align-items:center;gap:8px;padding:12px 14px 6px}
-.kf-ust h3{margin:0;flex:1;font:italic 700 26px 'Cormorant Garamond',Georgia,serif;color:var(--gold)}
-.kf-ust button{width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:26px}
-.kf-ara{display:flex;gap:6px;padding:0 14px}.kf-ara input{flex:1}
-.kf-sek{display:flex;gap:6px;padding:8px 14px 10px;overflow-x:auto;scrollbar-width:none}
-.kf-sek button{flex:none;min-height:36px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:2px 12px;font-size:13px}
+.kf-ara{display:flex;gap:6px;margin-bottom:6px}.kf-ara input{flex:1}
+.kf-sek{display:flex;gap:6px;padding:6px 0 14px;overflow-x:auto;scrollbar-width:none}
+.kf-sek button{flex:none;min-height:38px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:2px 14px;font-size:14px}
 .kf-sek button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);font-weight:700}
-#kfAkis{flex:1;overflow-y:auto;padding:0 14px calc(20px + env(safe-area-inset-bottom))}
-.kf-grid{columns:2;column-gap:10px}
-@media(min-width:440px){.kf-grid{columns:2}}
+#kfAkis{min-height:60vh}
+.kf-grid{columns:2;column-gap:12px}
+@media(min-width:700px){.kf-grid{columns:3}}
+@media(min-width:1100px){.kf-grid{columns:4}}
 .kf-it{break-inside:avoid;margin:0 0 10px;border-radius:14px;overflow:hidden;position:relative;background:var(--card);cursor:zoom-in}
 .kf-it img{display:block;width:100%;height:auto}
 .kf-it .kf-k{position:absolute;right:6px;top:6px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(8,16,14,.75);color:var(--gold);font-size:18px}
@@ -714,13 +737,7 @@ blockquote{margin:8px 0;padding:6px 12px;border-inline-start:3px solid var(--gol
 #kfBuyuk .x{position:absolute;top:calc(10px + env(safe-area-inset-top));right:14px;width:48px;height:48px;border:0;background:none;color:#fff;font-size:32px}
 .kf-pin{margin:8px 0 14px;display:grid;gap:8px}
 </style>
-<button id="kesfetBtn" type="button">🌸 Keşfet</button>
-<aside id="kesfet" aria-label="Keşfet" aria-hidden="true">
-  <div class="kf-ust"><h3>Keşfet</h3><button type="button" id="kfKapat" aria-label="Kapat">×</button></div>
-  <form class="kf-ara" id="kfForm"><input id="kfQ" type="search" placeholder="Ara: ophelia, kütüphane, monet, çiçek…" aria-label="Görsel ara"><button class="btn" type="submit">Ara</button></form>
-  <div class="kf-sek" id="kfSek"></div>
-  <div id="kfAkis"><div class="kf-grid" id="kfGrid"></div><div id="kfSon" class="kf-not"></div></div>
-</aside>
+
 <div id="kfBuyuk" role="dialog" aria-label="Görsel"><button type="button" class="x" id="kfBx" aria-label="Kapat">×</button><img id="kfImg" alt=""><p id="kfAlt"></p><div class="row"><button class="btn" id="kfKaydet" type="button">📌 Panoma kaydet</button></div></div>
 <div id="sheet" aria-hidden="true"><div class="bd"></div><div class="pn" role="menu">
   <button type="button" data-go="kitap">📚 Kitaplık</button>
@@ -971,16 +988,16 @@ const qHTML=(t,w)=>'“'+esc(t)+'”<b>— '+esc(w)+'</b>';
 }
 
 /* tabs */
-const VIEWS=['sohbet','oda','pratik','notlar','kitap','oyun','taktik','plan','cihaz','ayar'];
-const MORE=['kitap','oyun','taktik','plan','cihaz','ayar'];
-const show=v=>{const to=document.getElementById('tooptik');if(to&&v!=='pratik')to.hidden=true;else if(to&&typeof pmode!=='undefined'&&pmode==='cikmis'&&document.getElementById('pdfv')?.children.length)to.hidden=false;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('#tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v||(b.dataset.v==='more'&&MORE.includes(v))));setTimeout(()=>{if(v==='oda')drawStats();if(v==='notlar')notCiz();if(v==='kitap')kitapCiz();if(v==='oyun')oyunAc()},0)};
+const VIEWS=['sohbet','oda','pratik','notlar','kitap','kesfet','oyun','taktik','plan','cihaz','ayar'];
+const MORE=['kitap','kesfet','oyun','taktik','plan','cihaz','ayar'];
+const show=v=>{const to=document.getElementById('tooptik');if(to&&v!=='pratik')to.hidden=true;else if(to&&typeof pmode!=='undefined'&&pmode==='cikmis'&&document.getElementById('pdfv')?.children.length)to.hidden=false;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('#tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v||(b.dataset.v==='more'&&MORE.includes(v))));setTimeout(()=>{if(v==='oda')drawStats();if(v==='notlar')notCiz();if(v==='kitap')kitapCiz();if(v==='oyun')oyunAc();if(v==='kesfet')kesfetAc()},0)};
 const mobile=()=>matchMedia('(max-width:760px)').matches;
 const nearEnd=()=>innerHeight+scrollY>=document.documentElement.scrollHeight-260;
 function toEnd(force){log.scrollTop=log.scrollHeight;if(mobile()&&(force||nearEnd()))scrollTo({top:document.documentElement.scrollHeight,behavior:force?'smooth':'auto'})}
 const sheet=$('#sheet');
 const openSheet=o=>{if(o)sheet.setAttribute('data-open','');else sheet.removeAttribute('data-open')};
-$('#tabbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='more'){openSheet(true);return}show(b.dataset.v);scrollTo({top:b.dataset.v==='sohbet'?document.documentElement.scrollHeight:0});try{history.replaceState(null,'','#'+b.dataset.v)}catch(_){}});
-sheet.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target.classList.contains('bd')){openSheet(false);return}if(!b)return;const g=b.dataset.go;openSheet(false);if(g==='close')return;if(g==='kesfet'){kesfetAc();return}if(g==='clear'){$('#clear').click();show('sohbet');return}show(g);scrollTo({top:0});try{history.replaceState(null,'','#'+g)}catch(_){}});
+$('#tabbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='more'){openSheet(true);return}show(b.dataset.v);scrollTo({top:b.dataset.v==='sohbet'?document.documentElement.scrollHeight:$('#v-'+b.dataset.v).offsetTop-8});try{history.replaceState(null,'','#'+b.dataset.v)}catch(_){}});
+sheet.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target.classList.contains('bd')){openSheet(false);return}if(!b)return;const g=b.dataset.go;openSheet(false);if(g==='close')return;if(g==='clear'){$('#clear').click();show('sohbet');return}show(g);scrollTo({top:$('#v-'+g).offsetTop-8});try{history.replaceState(null,'','#'+g)}catch(_){}});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.v);try{history.replaceState(null,'','#'+b.dataset.v)}catch(_){location.hash=b.dataset.v}});
 const h0=location.hash.slice(1);show(VIEWS.includes(h0)?h0:'sohbet');
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h))show(h)});
@@ -1504,7 +1521,7 @@ async function kfGetir(){
   }catch(e){$('#kfSon').textContent='Görseller yüklenemedi; internet bağlantını kontrol et.'}
   kfYuk=false;
 }
-function kfYeni(q){kfq=q;kfOff=0;kfBitti=false;$('#kfGrid').innerHTML='';$('#kfAkis').scrollTop=0;kfSekCiz();kfGetir()}
+function kfYeni(q){kfq=q;kfOff=0;kfBitti=false;$('#kfGrid').innerHTML='';kfSekCiz();kfGetir()}
 function kfAc(it){kfSecili=it;$('#kfImg').src=it.thumb.replace(/\/\d+px-/,'/1200px-');$('#kfImg').onerror=function(){this.onerror=null;this.src=it.thumb};$('#kfImg').alt=it.title||'';
   const a=$('#kfAlt');a.textContent=[it.title,it.artist,it.lic].filter(Boolean).join(' · ')+' ';if(it.page){const l=document.createElement('a');l.href=it.page;l.target='_blank';l.rel='noopener';l.textContent='Kaynak: Wikimedia Commons';a.appendChild(l)}
   $('#kfKaydet').textContent=PANO.some(p=>p.thumb===it.thumb)?'📌 Panomdan çıkar':'📌 Panoma kaydet';$('#kfBuyuk').setAttribute('data-open','')}
@@ -1514,11 +1531,9 @@ $('#kfKaydet').onclick=()=>{if(!kfSecili)return;panoDegis(kfSecili);$('#kfKaydet
 $('#kfSek').addEventListener('click',e=>{const b=e.target.closest('button');if(b)kfYeni(b.dataset.q)});
 $('#kfForm').addEventListener('submit',e=>{e.preventDefault();const q=$('#kfQ').value.trim();if(q)kfYeni(q)});
 let kfIlk=true;
-function kesfetAc(){const k=$('#kesfet');k.setAttribute('data-open','');k.setAttribute('aria-hidden','false');if(kfIlk){kfIlk=false;kfSekCiz();kfGetir();
-  kfObs=new IntersectionObserver(es=>{if(es[0].isIntersecting)kfGetir()},{root:$('#kfAkis'),rootMargin:'400px'});kfObs.observe($('#kfSon'))}}
-function kesfetKapat(){const k=$('#kesfet');k.removeAttribute('data-open');k.setAttribute('aria-hidden','true')}
-$('#kesfetBtn').onclick=kesfetAc;$('#kfKapat').onclick=kesfetKapat;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#kfBuyuk').hasAttribute('data-open'))$('#kfBuyuk').removeAttribute('data-open');else kesfetKapat()}});
+function kesfetAc(){if(!kfIlk)return;kfIlk=false;kfSekCiz();kfGetir();
+  kfObs=new IntersectionObserver(es=>{if(es[0].isIntersecting&&$('#v-kesfet').classList.contains('on'))kfGetir()},{rootMargin:'600px'});kfObs.observe($('#kfSon'))}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#kfBuyuk').hasAttribute('data-open'))$('#kfBuyuk').removeAttribute('data-open')});
 
 /* tactics */
 const TK=[

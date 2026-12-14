@@ -1,6 +1,6 @@
 // ophel.ai service worker: uygulamanın kendisini önbelleğe alır, böylece
 // internet yokken de açılır (koç cevapları için internet gerekir).
-const VERSION = 'ophel-v17';
+const VERSION = 'ophel-v19';
 const SHELL = [
   './',
   './index.html',
