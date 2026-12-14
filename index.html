@@ -298,6 +298,7 @@ aside h3{font-size:17px;margin-bottom:8px}
     <button type="button" data-pm="hizli" aria-pressed="true">⚡ Anında</button>
     <button type="button" data-pm="ai" aria-pressed="false">✨ Yapay zeka</button>
     <button type="button" data-pm="cikmis" aria-pressed="false">📚 Çıkmış sorular</button>
+    <button type="button" data-pm="banka" aria-pressed="false">📒 Soru bankam</button>
   </div>
   <p class="lead" id="pm-lead"></p>
   <div id="pm-soru">
@@ -314,7 +315,7 @@ aside h3{font-size:17px;margin-bottom:8px}
   <div class="status" id="p-status"></div>
   </div>
   <div id="pm-cikmis" hidden>
-    <div class="box" style="margin-bottom:16px">
+    <div class="box" style="margin-bottom:16px" id="osymbox">
       <h3>1. Kitapçığı ÖSYM'den indir</h3>
       <ol class="steps">
         <li>ÖSYM'nin YKS kitapçık arşivini aç: <a href="https://osym.gov.tr/SinavGrubu/Menu/323" target="_blank" rel="noopener"><b>YKS soru kitapçıkları ve cevap anahtarları (2018–2026) ↗</b></a></li>
@@ -325,13 +326,14 @@ aside h3{font-size:17px;margin-bottom:8px}
     </div>
     <div class="cgrid">
       <div class="box" id="pdfbox">
-        <h3>2. Kitapçığı yükle</h3>
+        <h3 id="pdfbaslik">2. Kitapçığı ya da soru bankasını yükle</h3>
         <div class="row" style="justify-content:start">
-          <button class="btn" id="pdfsec" type="button">📄 PDF kitapçığı seç</button>
-          <button class="btn ghost" id="pdfkal" type="button" hidden>Kaldır</button>
-          <input type="file" id="pdfin" accept="application/pdf,.pdf" hidden>
+          <button class="btn" id="pdfsec" type="button">📄 PDF yükle</button>
+          <input type="file" id="pdfin" accept="application/pdf,.pdf" multiple hidden>
         </div>
-        <p class="note" id="pdfmsg">Yüklediğin kitapçık bir sonraki açışında da burada olur.</p>
+        <div class="plist" id="plist"></div>
+        <div class="pgit" id="pgit" hidden><label>Sayfaya git <input type="number" id="pgno" min="1" inputmode="numeric"></label><button class="btn ghost" id="pggo" type="button">Git</button><span class="note" id="pgbilgi"></span></div>
+        <p class="note" id="pdfmsg">Soru bankası, deneme ya da çıkmış soru kitapçığı: istediğin kadar PDF yükleyebilirsin, boyut sınırı yok. Dosyalar yalnızca bu cihazda saklanır.</p>
         <div class="ktool" id="ktool" hidden role="toolbar" aria-label="Kalem araçları">
           <div class="kt-g"><button type="button" data-km="gez" aria-pressed="true" title="Sayfayı kaydır">🖐 Kaydır</button><button type="button" data-km="kalem" aria-pressed="false">✏️ Kalem</button><button type="button" data-km="silgi" aria-pressed="false">🧽 Silgi</button></div>
           <div class="kt-g" id="krenk"></div>
@@ -409,6 +411,13 @@ blockquote{margin:8px 0;padding:6px 12px;border-inline-start:3px solid var(--gol
 .osum div{background:var(--grid);border-radius:12px;padding:8px 14px;text-align:center}
 .osum b{display:block;font-size:24px;color:var(--gold)}
 .otm{font-variant-numeric:tabular-nums;color:var(--gold);font-weight:700}
+.plist{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.pk{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.pk button{border:0;background:none;min-height:42px;padding:4px 12px;font-size:14px;text-align:start}
+.pk .pa small{display:block;color:var(--mut);font-size:11px}
+.pk[aria-current=true]{border-color:var(--gold)}.pk[aria-current=true] .pa{color:var(--gold);font-weight:700}
+.pk .px{color:var(--mut);padding:4px 10px;border-inline-start:1px solid var(--line)}
+.pgit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}.pgit label{display:flex;align-items:center;gap:8px;margin:0}.pgit input{width:84px;min-height:42px;padding:6px 10px}.pgit .btn{min-height:42px;padding:6px 16px}
 .steps{margin:6px 0 8px;padding-inline-start:22px}.steps li{margin:4px 0}.steps a{color:var(--gold)}
 .cgrid{display:grid;gap:16px}
 @media(min-width:1000px){.cgrid.has{grid-template-columns:minmax(0,1fr) 400px;align-items:start}.cgrid.has #optcol{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}.cgrid.has .og{grid-template-columns:1fr}}
@@ -1008,7 +1017,7 @@ const qHTML=(t,w)=>'“'+esc(t)+'”<b>— '+esc(w)+'</b>';
 /* tabs */
 const VIEWS=['sohbet','oda','pratik','notlar','kitap','kesfet','oyun','taktik','plan','cihaz','ayar'];
 const MORE=['kitap','kesfet','oyun','taktik','plan','cihaz','ayar'];
-const show=v=>{const to=document.getElementById('tooptik');if(to&&v!=='pratik')to.hidden=true;else if(to&&typeof pmode!=='undefined'&&pmode==='cikmis'&&document.getElementById('pdfv')?.children.length)to.hidden=false;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('#tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v||(b.dataset.v==='more'&&MORE.includes(v))));setTimeout(()=>{if(v==='oda')drawStats();if(v==='notlar')notCiz();if(v==='kitap')kitapCiz();if(v==='oyun')oyunAc();if(v==='kesfet')kesfetAc()},0)};
+const show=v=>{const to=document.getElementById('tooptik');if(to&&v!=='pratik')to.hidden=true;else if(to&&typeof pmode!=='undefined'&&(pmode==='cikmis'||pmode==='banka')&&document.getElementById('pdfv')?.children.length)to.hidden=false;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('#tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v||(b.dataset.v==='more'&&MORE.includes(v))));setTimeout(()=>{if(v==='oda')drawStats();if(v==='notlar')notCiz();if(v==='kitap')kitapCiz();if(v==='oyun')oyunAc();if(v==='kesfet')kesfetAc()},0)};
 const mobile=()=>matchMedia('(max-width:760px)').matches;
 const nearEnd=()=>innerHeight+scrollY>=document.documentElement.scrollHeight-260;
 function toEnd(force){log.scrollTop=log.scrollHeight;if(mobile()&&(force||nearEnd()))scrollTo({top:document.documentElement.scrollHeight,behavior:force?'smooth':'auto'})}
@@ -1198,8 +1207,8 @@ async function ask(preset){
 /* practice */
 let score={d:0,y:0};
 var pmode='hizli';
-const PM_LEAD={hizli:'Sorular anında, bu cihazda üretilir; sayılar her seferinde değişir ve cevaplar formülle hesaplandığı için her zaman doğrudur. Yanlış yaptıkların Notlar → Yanlış defteri\'ne düşer.',ai:'Ophelia konuna özel, ÖSYM tarzında yeni sorular yazar. Daha çeşitlidir ama birkaç saniye sürer.',cikmis:'Resmi ÖSYM kitapçığından çöz, cevaplarını optik forma işaretle; netini ve yanlışlarını anında gör.'};
-function setPM(m){pmode=m;document.querySelectorAll('.pm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pm===m));$('#pm-lead').textContent=PM_LEAD[m];$('#pm-soru').hidden=m==='cikmis';$('#pm-cikmis').hidden=m!=='cikmis';document.querySelectorAll('.ai-only').forEach(x=>x.style.display=m==='ai'?'':'none');$('#p-go').textContent=m==='ai'?'Ophelia soruları yazsın':'Soruları getir';if(m==='cikmis'){oGecmis();pdfGeriYukle()}$('#tooptik').hidden=!(m==='cikmis'&&$('#pdfv').children.length)}
+const PM_LEAD={hizli:'Sorular anında, bu cihazda üretilir; sayılar her seferinde değişir ve cevaplar formülle hesaplandığı için her zaman doğrudur. Yanlış yaptıkların Notlar → Yanlış defteri\'ne düşer.',ai:'Ophelia konuna özel, ÖSYM tarzında yeni sorular yazar. Daha çeşitlidir ama birkaç saniye sürer.',cikmis:'Resmi ÖSYM kitapçığından çöz, cevaplarını optik forma işaretle; netini ve yanlışlarını anında gör.',banka:'Soru bankanı ya da denemeni PDF olarak yükle; sayfaları kalemle çöz, takıldığın sayfayı Ophelia\'ya sor, benzer sorular üret. Kaldığın sayfa hatırlanır.'};
+function setPM(m){pmode=m;document.querySelectorAll('.pm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pm===m));$('#pm-lead').textContent=PM_LEAD[m];const pdfm=m==='cikmis'||m==='banka';$('#pm-soru').hidden=pdfm;$('#pm-cikmis').hidden=!pdfm;$('#osymbox').hidden=m!=='cikmis';$('#pdfbaslik').textContent=m==='banka'?'Soru bankalarım':'2. Kitapçığı ya da soru bankasını yükle';document.querySelectorAll('.ai-only').forEach(x=>x.style.display=m==='ai'?'':'none');$('#p-go').textContent=m==='ai'?'Ophelia soruları yazsın':'Soruları getir';if(pdfm){oGecmis();pdfGeriYukle()}$('#tooptik').hidden=!(pdfm&&$('#pdfv').children.length)}
 document.querySelectorAll('.pm button').forEach(b=>b.addEventListener('click',()=>setPM(b.dataset.pm)));
 $('#pf').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -1416,39 +1425,87 @@ $('#ktemiz').onclick=e=>{const sy=gorunenSayfa();if(sy!=null)kSon=sy;if(kSon==nu
   kTemizOnay=false;e.target.textContent='Sayfayı temizle';CIZ[kSon]=[];const el=document.querySelector(`#pdfv .pg[data-p="${kSon}"]`);if(el?._cz)kYeniden(el._cz,kSon);kSakla()};
 window.ophelKalem={cizim:()=>CIZ,resim:(el,c)=>sayfaResmi(el,c)};   // test ve hata ayıklama için
 function sayfaResmi(el,c){const t=document.createElement('canvas');t.width=c.width;t.height=c.height;const g=t.getContext('2d');g.drawImage(c,0,0);if(el._cz)g.drawImage(el._cz,0,0);return t}
-async function pdfGoster(blob,ad){
-  kAd=ad;CIZ={};kSon=null;try{CIZ=(await IDB.get('cizim:'+ad))||{}}catch(_){CIZ={}}
+// PDF kütüphanesi: her dosya IndexedDB'de ayrı saklanır (boyut sınırı yok; tarayıcının depolama alanı kadar)
+let PDFS=[],pAktif=null,pDoc=null,pOran=1.414,pGeriObs=null,pSonKaydet=0;
+const mb=b=>b>=1048576?(b/1048576).toLocaleString('tr-TR',{maximumFractionDigits:1})+' MB':Math.max(1,Math.round(b/1024))+' KB';
+async function pListeYukle(){try{PDFS=(await IDB.get('pdfler'))||[]}catch(_){PDFS=[]}
+  if(!PDFS.length){try{const e=await IDB.get('kitapcik');if(e?.blob){const it={id:e.ad||'kitapcik',ad:e.ad||'kitapçık',boyut:e.blob.size,tarih:Date.now(),son:1};await IDB.put('pdf:'+it.id,e.blob);PDFS=[it];await IDB.put('pdfler',PDFS);await IDB.del('kitapcik')}}catch(_){}}}
+const pListeKaydet=()=>IDB.put('pdfler',PDFS).catch(()=>{});
+let pSilOnay=null;
+function pListeCiz(){
+  $('#plist').innerHTML=PDFS.map(it=>`<div class="pk" aria-current="${it.id===pAktif}"><button type="button" class="pa" data-pac="${esc(it.id)}">${esc(it.ad)}<small>${mb(it.boyut)}${it.sayfa?' · '+it.sayfa+' sayfa':''}${it.son>1?' · '+it.son+'. sayfada kaldın':''}</small></button><button type="button" class="px" data-psil="${esc(it.id)}" aria-label="Sil">${pSilOnay===it.id?'Sil?':'×'}</button></div>`).join('');
+}
+$('#plist').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.pac){if(b.dataset.pac!==pAktif)pAc(b.dataset.pac);return}
+  if(b.dataset.psil){const id=b.dataset.psil;if(pSilOnay!==id){pSilOnay=id;pListeCiz();setTimeout(()=>{if(pSilOnay===id){pSilOnay=null;pListeCiz()}},3000);return}
+    pSilOnay=null;PDFS=PDFS.filter(x=>x.id!==id);pListeKaydet();try{await IDB.del('pdf:'+id);await IDB.del('cizim:'+id)}catch(_){}
+    if(pAktif===id){pAktif=null;pKapat()}pListeCiz();$('#pdfmsg').textContent='PDF ve üzerindeki çizimler silindi.'}});
+function pKapat(){pdfObs?.disconnect();pGeriObs?.disconnect();$('#pdfv').innerHTML='';$('#ktool').hidden=true;$('#pgit').hidden=true;$('#tooptik').hidden=true;$('.cgrid').classList.remove('has')}
+async function pAc(id){
+  const it=PDFS.find(x=>x.id===id);if(!it)return;let blob=null;try{blob=await IDB.get('pdf:'+id)}catch(_){}
+  if(!blob){$('#pdfmsg').textContent='Bu PDF cihazda bulunamadı; yeniden yükle.';return}
+  pAktif=id;it.acildi=Date.now();pListeKaydet();pListeCiz();pdfGoster(blob,it);
+}
+async function pdfGoster(blob,it){
+  kAd=it.id;CIZ={};kSon=null;try{CIZ=(await IDB.get('cizim:'+it.id))||{}}catch(_){CIZ={}}
   $('#ktool').hidden=false;kModAyarla('gez');
-  const v=$('#pdfv'),m=$('#pdfmsg');v.innerHTML='';m.textContent='Kitapçık açılıyor…';
+  const v=$('#pdfv'),m=$('#pdfmsg');v.innerHTML='';m.textContent='Açılıyor…';
   try{
     const lib=await pdfjsYukle();
-    const doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
-    m.textContent=`${ad} · ${doc.numPages} sayfa. ✏️ Kalem ile sayfanın üzerinde çözebilir, takıldığın sayfada "Ophelia'ya sor"a basabilirsin.`;
-    $('#pdfkal').hidden=false;$('.cgrid').classList.add('has');$('#tooptik').hidden=false;
-    pdfObs?.disconnect();
-    pdfObs=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting&&!e.target.dataset.ok){e.target.dataset.ok=1;sayfaCiz(doc,+e.target.dataset.p,e.target)}}},{rootMargin:'600px 0px'});
-    for(let i=1;i<=doc.numPages;i++){const d=document.createElement('div');d.className='pg';d.dataset.p=i;d.innerHTML=`<div class="ld">${i}. sayfa yükleniyor…</div><span class="pn">${i}. sayfa</span>`;v.appendChild(d);pdfObs.observe(d)}
+    if(pDoc){try{pDoc.destroy()}catch(_){}}
+    const url=URL.createObjectURL(blob);                                  // büyük dosyayı belleğe kopyalamadan oku
+    pDoc=await lib.getDocument({url,disableAutoFetch:true,disableStream:false}).promise;
+    const doc=pDoc,p1=await doc.getPage(1),vp=p1.getViewport({scale:1});pOran=vp.height/vp.width;
+    it.sayfa=doc.numPages;pListeKaydet();pListeCiz();
+    m.textContent=`${it.ad} · ${doc.numPages} sayfa. ✏️ Kalem ile sayfanın üzerinde çözebilir, takıldığın sayfada "Ophelia'ya sor"a basabilirsin.`;
+    $('.cgrid').classList.add('has');$('#tooptik').hidden=false;$('#pgit').hidden=false;$('#pgno').max=doc.numPages;$('#pgbilgi').textContent='/ '+doc.numPages;
+    pdfObs?.disconnect();pGeriObs?.disconnect();
+    pdfObs=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting&&!e.target.dataset.ok){e.target.dataset.ok=1;sayfaCiz(doc,+e.target.dataset.p,e.target)}}},{rootMargin:'800px 0px'});
+    // uzaklaşan sayfaları bellekten bırak (yüzlerce sayfalık kitaplarda telefon kasmasın)
+    pGeriObs=new IntersectionObserver(es=>{for(const e of es){const el=e.target;el._uzak=!e.isIntersecting;if(el._uzak)sayfaBirak(el)}},{rootMargin:'2500px 0px'});
+    const frag=document.createDocumentFragment();
+    for(let i=1;i<=doc.numPages;i++){const d=document.createElement('div');d.className='pg';d.dataset.p=i;d.style.aspectRatio='1/'+pOran;d.innerHTML=`<div class="ld">${i}. sayfa yükleniyor…</div><span class="pn">${i}. sayfa</span>`;
+      const sb=document.createElement('button');sb.type='button';sb.className='btn sim';sb.textContent='✨ Bu sayfaya benzer sorular';sb.disabled=true;
+      const kutu=document.createElement('div');kutu.className='simq';kutu.addEventListener('click',qsClick);frag.append(d,sb,kutu)}
+    v.appendChild(frag);v.querySelectorAll('.pg').forEach(d=>{pdfObs.observe(d);pGeriObs.observe(d)});
+    if(it.son>1)setTimeout(()=>sayfayaGit(it.son,false),60);
   }catch(err){m.textContent='Bu PDF açılamadı: '+(err?.message||'bilinmeyen hata')}
 }
+// kaldığın sayfayı kaydırma durduktan sonra kaydet
+addEventListener('scroll',()=>{if(!pAktif||$('#pm-cikmis').hidden)return;clearTimeout(pSonKaydet);pSonKaydet=setTimeout(()=>{
+  let n=0,m=0;for(const e of document.querySelectorAll('#pdfv .pg')){const r=e.getBoundingClientRect();if(r.bottom<0)continue;if(r.top>innerHeight)break;const g=Math.min(innerHeight,r.bottom)-Math.max(0,r.top);if(g>m){m=g;n=+e.dataset.p}}
+  const it=PDFS.find(x=>x.id===pAktif);if(it&&n&&it.son!==n){it.son=n;$('#pgno').value=n;pListeKaydet();pListeCiz()}},500)},{passive:true});
+function sayfaBirak(el){if(el.dataset.ok!=='2')return;el.style.height=el.offsetHeight+'px';el.querySelectorAll('canvas').forEach(c=>{c.width=c.height=0;c.remove()});el.querySelector('.po')?.remove();el._cz=null;el.dataset.ok='';el.insertAdjacentHTML('afterbegin',`<div class="ld">${el.dataset.p}. sayfa</div>`)}
+function sayfayaGit(n,yumusak=true){const el=document.querySelector(`#pdfv .pg[data-p="${n}"]`);if(el)el.scrollIntoView({behavior:yumusak?'smooth':'auto',block:'start'})}
+$('#pggo').onclick=()=>{const n=+$('#pgno').value;if(n>=1)sayfayaGit(Math.min(n,pDoc?.numPages||n))};
+$('#pgno').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#pggo').click()}});
 async function sayfaCiz(doc,i,el){
   try{const pg=await doc.getPage(i);const w=el.clientWidth||600;const vp0=pg.getViewport({scale:1});const sc=Math.min(3,(w*Math.min(2,devicePixelRatio||1))/vp0.width);const vp=pg.getViewport({scale:sc});
     const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
-    el.querySelector('.ld')?.remove();el.prepend(c);kKatman(el,c,i);
+    if(el.dataset.ok!=='1')return;el.querySelector('.ld')?.remove();el.style.height='';el.style.aspectRatio='';el.prepend(c);kKatman(el,c,i);el.dataset.ok='2';
     const b=document.createElement('button');b.type='button';b.className='po';b.textContent="📸 Ophelia'ya sor";
-    b.onclick=()=>sayfaResmi(el,c).toBlob(bl=>{if(!bl)return;setImg(new File([bl],`sayfa-${i}.jpg`,{type:'image/jpeg'}));show('sohbet');$('#q').value=`Bu, çıkmış bir YKS kitapçığının ${i}. sayfası. … numaralı soruyu adım adım çözer misin?`;scrollTo({top:document.documentElement.scrollHeight});setTimeout(()=>{const q=$('#q');q.focus();const k=q.value.indexOf('…');q.setSelectionRange(k,k+1)},300)},'image/jpeg',.9);
+    b.onclick=()=>sayfaResmi(el,c).toBlob(bl=>{if(!bl)return;setImg(new File([bl],`sayfa-${i}.jpg`,{type:'image/jpeg'}));show('sohbet');$('#q').value=`Bu, çalıştığım kitabın ${i}. sayfası. … numaralı soruyu adım adım çözer misin?`;scrollTo({top:document.documentElement.scrollHeight});setTimeout(()=>{const q=$('#q');q.focus();const k=q.value.indexOf('…');q.setSelectionRange(k,k+1)},300)},'image/jpeg',.9);
     el.appendChild(b);
-    const sb=document.createElement('button');sb.type='button';sb.className='btn sim';sb.textContent='✨ Bu sayfaya benzer sorular';
-    const kutu=document.createElement('div');kutu.className='simq';kutu.addEventListener('click',qsClick);
-    sb.onclick=()=>benzerUret(c,i,sb,kutu);
-    el.after(sb,kutu);
+    const sb=el.nextElementSibling,kutu=sb?.nextElementSibling;   // düğme baştan hazır: sayfalar çizilince ekran kaymaz
+    if(sb){sb.disabled=false;sb.onclick=()=>benzerUret(c,i,sb,kutu)}
+    if(el._uzak)sayfaBirak(el);   // çizim bitene kadar uzaklaştıysa hemen bırak
   }catch(e){el.querySelector('.ld')&&(el.querySelector('.ld').textContent=i+'. sayfa çizilemedi.')}
 }
 $('#pdfsec').addEventListener('click',()=>$('#pdfin').click());
-$('#pdfin').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  if(f.size>60*1024*1024){$('#pdfmsg').textContent='Dosya çok büyük (60 MB üstü).';return}
-  try{await IDB.put('kitapcik',{ad:f.name,blob:f})}catch(_){}
-  pdfGoster(f,f.name)});
-$('#pdfkal').addEventListener('click',async()=>{try{await IDB.del('kitapcik')}catch(_){}$('#ktool').hidden=true;pdfObs?.disconnect();$('#pdfv').innerHTML='';$('#pdfkal').hidden=true;$('#tooptik').hidden=true;$('.cgrid').classList.remove('has');$('#pdfmsg').textContent='Kitapçık kaldırıldı.'});
+$('#pdfin').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+  try{await navigator.storage?.persist?.()}catch(_){}                       // tarayıcıdan dosyaları kalıcı tutmasını iste
+  let son=null,hata=0;
+  for(const f of fs){
+    if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name))continue;
+    const it={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),ad:f.name.replace(/\.pdf$/i,''),boyut:f.size,tarih:Date.now(),son:1};
+    $('#pdfmsg').textContent=`${f.name} kaydediliyor…`;
+    try{await IDB.put('pdf:'+it.id,f);PDFS.unshift(it);son=it}catch(err){hata++;son=son||{...it,gecici:f}}
+  }
+  pListeKaydet();pListeCiz();
+  if(son){if(son.gecici){pAktif=son.id;pdfGoster(son.gecici,son);$('#pdfmsg').textContent='Cihazda yer kalmadığı için bu PDF kaydedilemedi; şimdilik açık ama uygulamayı kapatınca kaybolur.'}else pAc(son.id)}
+  if(hata&&!son?.gecici)$('#pdfmsg').textContent=`${hata} dosya cihazda yer kalmadığı için kaydedilemedi.`;
+  try{const q=await navigator.storage?.estimate?.();if(q?.usage&&!hata)setTimeout(()=>{$('#pdfmsg').textContent+=` · Kullanılan alan: ${mb(q.usage)}`},1200)}catch(_){}
+});
 $('#tooptik').addEventListener('click',()=>$('#optcol').scrollIntoView({behavior:'smooth'}));
 async function benzerUret(c,i,btn,kutu){
   if(!ready()){needKey();return}
@@ -1472,7 +1529,7 @@ Sayfada soru yoksa (kapak, açıklama sayfası) yalnızca şunu yaz: {"bos":true
   btn.disabled=false;btn.textContent='✨ Yeniden benzer sorular';
 }
 let pdfDenendi=false;
-async function pdfGeriYukle(){if(pdfDenendi)return;pdfDenendi=true;try{const r=await IDB.get('kitapcik');if(r?.blob)pdfGoster(r.blob,r.ad||'kitapçık')}catch(_){}}
+async function pdfGeriYukle(){if(pdfDenendi)return;pdfDenendi=true;await pListeYukle();pListeCiz();const it=PDFS.slice().sort((a,b)=>(b.acildi||b.tarih)-(a.acildi||a.tarih))[0];if(it)pAc(it.id)}
 setPM('hizli');
 
 /* kitaplık */
