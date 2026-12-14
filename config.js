@@ -11,6 +11,6 @@
 // UYARI: Gemini API anahtarını ASLA bu dosyaya yazma. Bu dosya herkese
 // açık yayınlanır ve anahtarın çalınır.
 window.OPHEL_CONFIG = {
-  proxy: '',
+    proxy: 'https://ophel-ai.furkanozturan500.workers.dev',
   model: 'gemini-flash-latest'
 };
