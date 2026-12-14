@@ -102,6 +102,8 @@ nav button[aria-selected=true]{background:var(--moon);color:#0b1a24;border-color
     <button role="tab" data-v="pratik" aria-selected="false">Soru üret</button>
     <button role="tab" data-v="taktik" aria-selected="false">Taktikler</button>
     <button role="tab" data-v="notlar" aria-selected="false">Notlar</button>
+    <button role="tab" data-v="kitap" aria-selected="false">Kitaplık</button>
+    <button role="tab" data-v="oyun" aria-selected="false">Bahçe</button>
     <button role="tab" data-v="plan" aria-selected="false">Çalışma planı</button>
     <button role="tab" data-v="cihaz" aria-selected="false">Cihazına ekle</button>
     <button role="tab" data-v="ayar" aria-selected="false">Ayarlar</button>
@@ -440,6 +442,76 @@ blockquote{margin:8px 0;padding:6px 12px;border-inline-start:3px solid var(--gol
   <p class="note" id="nmsg"></p>
 </section>
 
+<style>
+.kat{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:4px 0 14px}
+.kat button{flex:none;min-height:40px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:4px 14px;font-size:14px}
+.kat button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);font-weight:700}
+.kitaplar{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.kc{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px}
+.kap{width:62px;height:90px;border-radius:4px 8px 8px 4px;display:grid;place-items:center;text-align:center;padding:4px;font:italic 700 11px/1.15 'Cormorant Garamond',Georgia,serif;color:#fbf3dc;box-shadow:inset 4px 0 0 rgba(0,0,0,.25),0 4px 10px rgba(0,0,0,.35)}
+.kc h4{margin:0;font-size:16px}.kc .yz{color:var(--gold);font-size:13px;margin:2px 0 6px}
+.kc p{margin:0 0 8px;font-size:14px;color:var(--mut)}
+.kc .tg2{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:999px;padding:0 7px;color:var(--gold);margin-inline-end:4px}
+.kc .act{display:flex;gap:6px;flex-wrap:wrap}
+.kc .act button{min-height:34px;border:1.5px solid var(--line);background:transparent;border-radius:10px;padding:2px 10px;font-size:13px}
+.kc .act button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.siir{background:linear-gradient(135deg,rgba(236,208,138,.12),transparent);border:1.5px solid var(--line);border-radius:18px;padding:16px 20px;margin-bottom:16px}
+.siir pre{white-space:pre-wrap;font:italic 600 clamp(18px,2.2vw,22px)/1.45 'Cormorant Garamond',Georgia,serif;margin:8px 0;color:#fbf3dc}
+.siir .yz{color:var(--gold);font-size:14px}
+.kgrid{display:grid;gap:18px}
+@media(min-width:1000px){.kgrid{grid-template-columns:minmax(0,1fr) 380px;align-items:start}#kchat{position:sticky;top:12px}}
+#kchat{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:10px}
+#klog{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow-y:auto}
+#klog .msg{max-width:100%}
+.kin{display:flex;gap:8px}.kin textarea{flex:1;min-height:48px;resize:vertical}
+.oyun{max-width:860px;margin:0 auto}
+.bh-hud{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-bottom:10px}
+.bh-hud b{color:var(--gold)}
+.bh-hud .en i{display:inline-block;width:80px;height:8px;border-radius:4px;background:linear-gradient(90deg,#5fd39a var(--e),rgba(255,255,255,.15) var(--e));vertical-align:middle;margin-inline-start:6px}
+.bh-sahne{border-radius:14px;overflow:hidden;border:3px solid #6b4426;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#bh-cv{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:manipulation;outline:none}
+.bh-msg{min-height:1.5em;margin:10px 0;color:var(--gold);font-weight:500}
+.bh-kontrol{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.bh-aletler{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bh-aletler button{min-height:42px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:4px 12px;font-size:14px}
+.bh-aletler button b{color:var(--mut);margin-inline-end:4px}
+.bh-aletler button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.bh-aletler label{flex-direction:row;align-items:center;display:flex;gap:6px}
+.bh-ped{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:4px}
+.bh-ped button{border:1.5px solid var(--line);background:var(--card);border-radius:12px;font-size:18px;touch-action:manipulation}
+.bh-ped [data-y="0"]{grid-column:2}.bh-ped [data-y="2"]{grid-column:1;grid-row:2}.bh-ped .bh-act{grid-column:2;grid-row:2;background:var(--gold);color:#1a1606;font-size:13px;font-weight:700}
+.bh-ped [data-y="3"]{grid-column:3;grid-row:2}.bh-ped [data-y="1"]{grid-column:2;grid-row:3}
+.bh-alt{display:grid;gap:10px;margin-top:16px}
+.bh-magaza{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bh-magaza button{min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:4px 12px;font-size:14px;text-align:start}
+.bh-magaza small{display:block;color:var(--mut);font-size:11px}
+.bh-butonlar{display:flex;gap:8px;flex-wrap:wrap}
+@media(min-width:761px){.bh-ped{display:none}}
+</style>
+<section class="view" id="v-kitap">
+  <h2>Kitaplık</h2>
+  <p class="lead">Okuyunca beğeneceğin romanlar, aşk hikâyeleri, şiirler. Okuma listeni tut, yan taraftaki sohbette Ophelia ile kitaplar hakkında konuş.</p>
+  <div class="kgrid">
+    <div>
+      <div class="siir" id="siir"></div>
+      <div class="kat" id="kkat"></div>
+      <div class="kitaplar" id="klist"></div>
+    </div>
+    <aside id="kchat">
+      <h3 style="margin:0">Ophelia ile edebiyat sohbeti</h3>
+      <div class="chips" id="kquick" style="margin:0"></div>
+      <div id="klog"><p class="note">"Bana bir aşk romanı öner", "Kürk Mantolu Madonna'yı neden bu kadar seviyorlar?" gibi sorabilirsin.</p></div>
+      <div class="kin"><textarea id="kq" placeholder="Ophelia'ya kitaplar hakkında yaz…" aria-label="Kitap sohbeti mesajı"></textarea><button class="btn" id="ksend" type="button" aria-label="Gönder">➤</button></div>
+    </aside>
+  </div>
+</section>
+
+<section class="view" id="v-oyun">
+  <h2>Ophelia'nın Bahçesi</h2>
+  <p class="lead">Mola zamanı. Toprağı çapala, çiçek ek, her gün sula, açınca topla ve sat. Çalışma odasında bitirdiğin her odak bloğu sana altın kazandırır.</p>
+  <div class="oyun" id="oyun"></div>
+</section>
+
 <section class="view" id="v-taktik">
   <h2>Sınavı tanı, süreyi yönet</h2>
   <p class="lead">2026 YKS kılavuzundaki yapı. Net hesabında 4 yanlış 1 doğruyu götürür.</p>
@@ -578,16 +650,16 @@ blockquote{margin:8px 0;padding:6px 12px;border-inline-start:3px solid var(--gol
   .view h2{font-size:30px}
   #log{max-height:none;overflow:visible;min-height:46vh}
   .chatbox{gap:10px}
-  aside{order:-1}
-  aside h3{display:none}
-  aside .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px 6px;padding:2px 12px;scrollbar-width:none}
-  aside .chips::-webkit-scrollbar{display:none}
-  aside .chips button{flex:none;white-space:nowrap}
+  .chatbox aside{order:-1}
+  .chatbox aside h3{display:none}
+  .chatbox aside .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px 6px;padding:2px 12px;scrollbar-width:none}
+  .chatbox aside .chips::-webkit-scrollbar{display:none}
+  .chatbox aside .chips button{flex:none;white-space:nowrap}
   .composer{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));z-index:5;backdrop-filter:blur(14px);background:rgba(12,26,24,.92)}
   .composer textarea{min-height:48px}
   .crow{gap:6px}
     #send{flex:none;min-width:52px;padding:10px 14px}
-  #send .t,#pick .t,#ders,.chatbox .note,aside .chips:last-of-type{display:none}
+  #send .t,#pick .t,#ders,.chatbox .note,.chatbox aside .chips:last-of-type{display:none}
   #pick{min-width:48px;padding:10px 12px}
   .crow .sp{display:block}
   .note{font-size:12px}
@@ -614,7 +686,46 @@ blockquote{margin:8px 0;padding:6px 12px;border-inline-start:3px solid var(--gol
 @keyframes su{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 </style>
 <nav id="tabbar" aria-label="Bölümler"><button type="button" data-v="sohbet" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Ophelia</span></button><button type="button" data-v="oda" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/></svg><span>Oda</span></button><button type="button" data-v="pratik" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg><span>Soru</span></button><button type="button" data-v="notlar" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg><span>Notlar</span></button><button type="button" data-v="more" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Daha</span></button></nav>
+<style>
+#kesfetBtn{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:35;writing-mode:vertical-rl;border:1px solid var(--gold);border-right:0;border-radius:14px 0 0 14px;background:rgba(8,16,14,.85);color:var(--gold);font:600 15px Lexend,sans-serif;padding:16px 8px;backdrop-filter:blur(8px)}
+@media(max-width:760px){#kesfetBtn{display:none}}
+#kesfet{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);z-index:60;background:rgba(10,20,18,.97);backdrop-filter:blur(16px);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .28s ease;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#kesfet[data-open]{transform:none;box-shadow:-20px 0 60px rgba(0,0,0,.5)}
+.kf-ust{display:flex;align-items:center;gap:8px;padding:12px 14px 6px}
+.kf-ust h3{margin:0;flex:1;font:italic 700 26px 'Cormorant Garamond',Georgia,serif;color:var(--gold)}
+.kf-ust button{width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:26px}
+.kf-ara{display:flex;gap:6px;padding:0 14px}.kf-ara input{flex:1}
+.kf-sek{display:flex;gap:6px;padding:8px 14px 10px;overflow-x:auto;scrollbar-width:none}
+.kf-sek button{flex:none;min-height:36px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:2px 12px;font-size:13px}
+.kf-sek button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);font-weight:700}
+#kfAkis{flex:1;overflow-y:auto;padding:0 14px calc(20px + env(safe-area-inset-bottom))}
+.kf-grid{columns:2;column-gap:10px}
+@media(min-width:440px){.kf-grid{columns:2}}
+.kf-it{break-inside:avoid;margin:0 0 10px;border-radius:14px;overflow:hidden;position:relative;background:var(--card);cursor:zoom-in}
+.kf-it img{display:block;width:100%;height:auto}
+.kf-it .kf-k{position:absolute;right:6px;top:6px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(8,16,14,.75);color:var(--gold);font-size:18px}
+.kf-it .kf-k[aria-pressed=true]{background:var(--gold);color:#1a1606}
+.kf-not{color:var(--mut);font-size:13px;padding:8px 0}
+#kfBuyuk{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.92);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+#kfBuyuk[data-open]{display:flex}
+#kfBuyuk img{max-width:100%;max-height:78vh;object-fit:contain;border-radius:8px}
+#kfBuyuk p{color:#ddd;font-size:13px;text-align:center;max-width:640px}
+#kfBuyuk a{color:var(--gold)}
+#kfBuyuk .x{position:absolute;top:calc(10px + env(safe-area-inset-top));right:14px;width:48px;height:48px;border:0;background:none;color:#fff;font-size:32px}
+.kf-pin{margin:8px 0 14px;display:grid;gap:8px}
+</style>
+<button id="kesfetBtn" type="button">🌸 Keşfet</button>
+<aside id="kesfet" aria-label="Keşfet" aria-hidden="true">
+  <div class="kf-ust"><h3>Keşfet</h3><button type="button" id="kfKapat" aria-label="Kapat">×</button></div>
+  <form class="kf-ara" id="kfForm"><input id="kfQ" type="search" placeholder="Ara: ophelia, kütüphane, monet, çiçek…" aria-label="Görsel ara"><button class="btn" type="submit">Ara</button></form>
+  <div class="kf-sek" id="kfSek"></div>
+  <div id="kfAkis"><div class="kf-grid" id="kfGrid"></div><div id="kfSon" class="kf-not"></div></div>
+</aside>
+<div id="kfBuyuk" role="dialog" aria-label="Görsel"><button type="button" class="x" id="kfBx" aria-label="Kapat">×</button><img id="kfImg" alt=""><p id="kfAlt"></p><div class="row"><button class="btn" id="kfKaydet" type="button">📌 Panoma kaydet</button></div></div>
 <div id="sheet" aria-hidden="true"><div class="bd"></div><div class="pn" role="menu">
+  <button type="button" data-go="kitap">📚 Kitaplık</button>
+  <button type="button" data-go="oyun">🌻 Ophelia'nın Bahçesi</button>
+  <button type="button" data-go="kesfet">🌸 Keşfet</button>
   <button type="button" data-go="plan">🗓️ Çalışma planı</button>
   <button type="button" data-go="taktik">💡 Taktikler</button>
   <button type="button" data-go="cihaz">📲 Cihazına ekle</button>
@@ -627,6 +738,7 @@ blockquote{margin:8px 0;padding:6px 12px;border-inline-start:3px solid var(--gol
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <script src="soru-bankasi.js"></script>
+<script src="bahce.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -668,7 +780,8 @@ Bir soru çözerken (yazılı ya da fotoğraflı) şu sırayı izle:
 ### Dikkat — öğrencilerin bu soruda sık yaptığı hata
 Kuralların: Sonucu yerine koyarak veya kontrol ederek doğrula. Fotoğraf okunaksızsa ya da şekil/şık eksikse tahmin etme; neyi göremediğini söyle ve daha net fotoğraf iste. Emin olmadığın bir şeyi kesinmiş gibi sunma.
 Öğrenci konu sorarsa: kısa ve sezgisel anlat, gerekli formülleri ver, bir örnek çöz, sonunda kendisinin çözeceği 1 benzer soru ver (cevabını verme, "çözünce bana yaz" de). Öğrenci bir cevap yazarsa kontrol et ve nerede hata yaptığını göster.
-Öğrenci motivasyon, çalışma düzeni, deneme analizi sorarsa somut ve uygulanabilir öneriler ver. Gereksiz uzatma.`;
+Öğrenci motivasyon, çalışma düzeni, deneme analizi sorarsa somut ve uygulanabilir öneriler ver. Gereksiz uzatma.
+Ders dışı sohbet: Öğrenci günlük hayatından, duygularından, arkadaşlarından, kitaplardan, filmlerden ya da herhangi bir konudan konuşmak isterse sıcak, samimi ve doğal bir arkadaş gibi sohbet et; o zaman çözüm şablonunu kullanma, kısa ve içten yaz, merak ettiğin bir soru da sor. Uygun anlarda nazikçe çalışmaya ya da mola vermeye teşvik edebilirsin ama vaaz verme. Çok üzgün, yalnız ya da kaygılı görünüyorsa önce dinle ve destek ol; ailesinden, bir arkadaşından ya da rehber öğretmeninden destek almasını öner. Kendine zarar verme ya da acil bir tehlike sözü ederse bunu ciddiye al ve hemen 112'yi aramasını ya da güvendiği bir yetişkine ulaşmasını söyle. Bir yapay zeka olduğunu unutma; gerçek insan ilişkilerinin yerini almaya çalışma.`;
 const IPUCU=`\n\nÖNEMLİ: Öğrenci bu mesajda SADECE İPUCU istiyor. Çözümü ve cevabı VERME. Konuyu söyle, 1-2 kısa ipucu ver (ilk adımı göster), "şimdi sen dene, takılırsan yaz" de.`;
 
 let busy=false,mode='tam',img=null,lastImg=null,hist=[],swReg=null;
@@ -858,16 +971,16 @@ const qHTML=(t,w)=>'“'+esc(t)+'”<b>— '+esc(w)+'</b>';
 }
 
 /* tabs */
-const VIEWS=['sohbet','oda','pratik','notlar','taktik','plan','cihaz','ayar'];
-const MORE=['taktik','plan','cihaz','ayar'];
-const show=v=>{const to=document.getElementById('tooptik');if(to&&v!=='pratik')to.hidden=true;else if(to&&typeof pmode!=='undefined'&&pmode==='cikmis'&&document.getElementById('pdfv')?.children.length)to.hidden=false;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('#tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v||(b.dataset.v==='more'&&MORE.includes(v))));if(v==='oda')drawStats();if(v==='notlar')notCiz()};
+const VIEWS=['sohbet','oda','pratik','notlar','kitap','oyun','taktik','plan','cihaz','ayar'];
+const MORE=['kitap','oyun','taktik','plan','cihaz','ayar'];
+const show=v=>{const to=document.getElementById('tooptik');if(to&&v!=='pratik')to.hidden=true;else if(to&&typeof pmode!=='undefined'&&pmode==='cikmis'&&document.getElementById('pdfv')?.children.length)to.hidden=false;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('#tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v||(b.dataset.v==='more'&&MORE.includes(v))));setTimeout(()=>{if(v==='oda')drawStats();if(v==='notlar')notCiz();if(v==='kitap')kitapCiz();if(v==='oyun')oyunAc()},0)};
 const mobile=()=>matchMedia('(max-width:760px)').matches;
 const nearEnd=()=>innerHeight+scrollY>=document.documentElement.scrollHeight-260;
 function toEnd(force){log.scrollTop=log.scrollHeight;if(mobile()&&(force||nearEnd()))scrollTo({top:document.documentElement.scrollHeight,behavior:force?'smooth':'auto'})}
 const sheet=$('#sheet');
 const openSheet=o=>{if(o)sheet.setAttribute('data-open','');else sheet.removeAttribute('data-open')};
 $('#tabbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='more'){openSheet(true);return}show(b.dataset.v);scrollTo({top:b.dataset.v==='sohbet'?document.documentElement.scrollHeight:0});try{history.replaceState(null,'','#'+b.dataset.v)}catch(_){}});
-sheet.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target.classList.contains('bd')){openSheet(false);return}if(!b)return;const g=b.dataset.go;openSheet(false);if(g==='close')return;if(g==='clear'){$('#clear').click();show('sohbet');return}show(g);scrollTo({top:0});try{history.replaceState(null,'','#'+g)}catch(_){}});
+sheet.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target.classList.contains('bd')){openSheet(false);return}if(!b)return;const g=b.dataset.go;openSheet(false);if(g==='close')return;if(g==='kesfet'){kesfetAc();return}if(g==='clear'){$('#clear').click();show('sohbet');return}show(g);scrollTo({top:0});try{history.replaceState(null,'','#'+g)}catch(_){}});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.v);try{history.replaceState(null,'','#'+b.dataset.v)}catch(_){location.hash=b.dataset.v}});
 const h0=location.hash.slice(1);show(VIEWS.includes(h0)?h0:'sohbet');
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h))show(h)});
@@ -923,7 +1036,7 @@ function notify(t){
 }
 function finish(){
   clearInterval(tick);tick=null;
-  if(phase==='odak'){addMin(F);phase='mola';total=left=B*60;notify(`Harika! ${F} dakika ${$('#tders').value} tamam. ${B} dakika mola zamanı.`)}
+  if(phase==='odak'){addMin(F);try{window.OphelBahce?.odul(F,`${F} dakikalık odak bloğu`)}catch(_){}phase='mola';total=left=B*60;notify(`Harika! ${F} dakika ${$('#tders').value} tamam. ${B} dakika mola zamanı.`)}
   else{phase='odak';total=left=F*60;notify('Mola bitti, yeni odak bloğuna hazırsın.')}
   drawT();
 }
@@ -1185,7 +1298,7 @@ $('#o-go').addEventListener('click',()=>{
   const [ad,n]=TESTLER[+$('#o-test').value];OPT={ad,n,yil:$('#o-yil').value,cev:Array(n).fill(''),bas:Date.now()};
   const rows=Array.from({length:n},(_,i)=>`<div class="or" data-i="${i}"><span class="no">${i+1}</span>${'ABCDE'.split('').map(h=>`<button type="button" aria-pressed="false" aria-label="${i+1}. soru ${h}">${h}</button>`).join('')}<span class="ky"></span></div>`).join('');
   $('#optik').innerHTML=`<p>Süre: <span class="otm" id="otm">00:00</span> · Kitapçıktan çöz, cevabını işaretle (aynı şıkka tekrar basmak siler).</p><div class="og" id="og">${rows}</div>
-  <div class="form" style="border:0;padding:0;background:none;margin-top:14px"><label style="grid-column:1/-1">Cevap anahtarı (kitapçığın sonundan, ${n} harf; örn. ABCDA…)<input id="o-key" autocomplete="off" spellcheck="false" placeholder="${'ABCDE'.repeat(8).slice(0,n)}" style="text-transform:uppercase;letter-spacing:.12em"></label>
+  <div class="form" style="border:0;padding:0;background:none;margin-top:14px"><label style="grid-column:1/-1">Cevap anahtarı (kitapçığın sonundan; ${n} sorunun hepsini ya da sadece çözdüğün ilk soruları yazabilirsin)<input id="o-key" autocomplete="off" spellcheck="false" placeholder="${'ABCDE'.repeat(8).slice(0,n)}" style="text-transform:uppercase;letter-spacing:.12em"></label>
   <button class="btn" id="o-chk" type="button">Kontrol et</button></div><div id="o-res"></div>`;
   clearInterval(otm);otm=setInterval(()=>{const t=Math.floor((Date.now()-OPT.bas)/1000);const el=$('#otm');if(el)el.textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')},1000);
 });
@@ -1194,17 +1307,19 @@ $('#optik').addEventListener('click',e=>{
   if(b){const r=b.closest('.or'),i=+r.dataset.i,h=b.textContent;OPT.cev[i]=OPT.cev[i]===h?'':h;r.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.textContent===OPT.cev[i]));return}
   if(e.target.id==='o-chk'){
     const key=$('#o-key').value.toUpperCase().replace(/[^A-E]/g,'');
-    if(key.length!==OPT.n){$('#o-res').innerHTML=`<p class="note">Cevap anahtarı ${OPT.n} harf olmalı; şu an ${key.length} harf var.</p>`;return}
+    if(!key.length){$('#o-res').innerHTML='<p class="note">Önce cevap anahtarını yaz (kitapçığın sonundaki harfler: A, B, C, D, E).</p>';return}
+    if(key.length>OPT.n){$('#o-res').innerHTML=`<p class="note">Bu testte ${OPT.n} soru var ama ${key.length} harf yazdın. Fazlasını sil.</p>`;return}
+    const K=key.length;
     clearInterval(otm);
     let D=0,Y=0,Bs=0;const yan=[];
-    document.querySelectorAll('#og .or').forEach((r,i)=>{const c=OPT.cev[i],k=key[i];r.querySelector('.ky').textContent=k;r.classList.remove('ok','no2');if(!c)Bs++;else if(c===k){D++;r.classList.add('ok')}else{Y++;r.classList.add('no2');yan.push(i)}});
+    document.querySelectorAll('#og .or').forEach((r,i)=>{r.classList.remove('ok','no2');r.querySelector('.ky').textContent='';if(i>=K)return;const c=OPT.cev[i],k=key[i];r.querySelector('.ky').textContent=k;if(!c)Bs++;else if(c===k){D++;r.classList.add('ok')}else{Y++;r.classList.add('no2');yan.push(i)}});
     const net=D-Y/4,sure=Math.round((Date.now()-OPT.bas)/60000);
-    $('#o-res').innerHTML=`<div class="osum"><div><b>${D}</b>doğru</div><div><b>${Y}</b>yanlış</div><div><b>${Bs}</b>boş</div><div><b>${net.toLocaleString('tr-TR',{maximumFractionDigits:2})}</b>net</div><div><b>${sure}</b>dakika</div></div>${yan.length||Bs?`<button class="btn" id="o-def" type="button">Yanlış ve boşları deftere ekle (${yan.length+Bs})</button>`:'<p>Hepsi doğru, tebrikler! 🎉</p>'}`;
+    $('#o-res').innerHTML=(K<OPT.n?`<p class="note">İlk ${K} soru kontrol edildi (anahtara ${K} harf yazdın). Kalanlar için harfleri eklemeye devam edip tekrar "Kontrol et"e basabilirsin.</p>`:'')+`<div class="osum"><div><b>${D}</b>doğru</div><div><b>${Y}</b>yanlış</div><div><b>${Bs}</b>boş</div><div><b>${net.toLocaleString('tr-TR',{maximumFractionDigits:2})}</b>net</div><div><b>${sure}</b>dakika</div></div>${yan.length||Bs?`<button class="btn" id="o-def" type="button">Yanlış ve boşları deftere ekle (${yan.length+Bs})</button>`:'<p>Hepsi doğru, tebrikler! 🎉</p>'}`;
     const kayit={id:Date.now().toString(36),tarih:Date.now(),ad:OPT.ad,yil:OPT.yil,D,Y,B:Bs,net,sure};
     const G=JSON.parse(LS('oph-optik')||'[]');G.unshift(kayit);LS('oph-optik',JSON.stringify(G.slice(0,100)));
     addQ(D+Y);OPT.key=key;oGecmis();return}
   if(e.target.id==='o-def'){
-    let k=0;OPT.cev.forEach((c,i)=>{if(c!==OPT.key[i]){k++;notEkle({tur:'y',ders:OPT.ad.replace(/^(TYT|AYT) /,'').split(' ')[0],baslik:`${OPT.yil} ${OPT.ad} · ${i+1}. soru`,metin:'',optik:`Senin cevabın: ${c||'boş'} · doğru cevap: ${OPT.key[i]}. Kitapçıkta bu soruya tekrar bak; takılırsan fotoğrafını Ophelia'ya at.`})}});
+    let k=0;OPT.cev.forEach((c,i)=>{if(i<OPT.key.length&&c!==OPT.key[i]){k++;notEkle({tur:'y',ders:OPT.ad.replace(/^(TYT|AYT) /,'').split(' ')[0],baslik:`${OPT.yil} ${OPT.ad} · ${i+1}. soru`,metin:'',optik:`Senin cevabın: ${c||'boş'} · doğru cevap: ${OPT.key[i]}. Kitapçıkta bu soruya tekrar bak; takılırsan fotoğrafını Ophelia'ya at.`})}});
     e.target.textContent=`✓ ${k} soru yanlış defterine eklendi`;e.target.disabled=true}
 });
 function oGecmis(){const G=JSON.parse(LS('oph-optik')||'[]');const el=$('#o-gecmis');if(!G.length){el.textContent='Henüz kayıt yok.';return}
@@ -1277,6 +1392,133 @@ Sayfada soru yoksa (kapak, açıklama sayfası) yalnızca şunu yaz: {"bos":true
 let pdfDenendi=false;
 async function pdfGeriYukle(){if(pdfDenendi)return;pdfDenendi=true;try{const r=await IDB.get('kitapcik');if(r?.blob)pdfGoster(r.blob,r.ad||'kitapçık')}catch(_){}}
 setPM('hizli');
+
+/* kitaplık */
+const KITAP=[
+ ['ask','Kürk Mantolu Madonna','Sabahattin Ali','Raif Efendi\'nin Berlin\'de tanıştığı Maria Puder\'e duyduğu sessiz ve derin aşk. Kısa, içe dokunan, bir solukta okunan bir roman.',1,'#7a2e3a'],
+ ['ask','Aşk-ı Memnu','Halit Ziya Uşaklıgil','Bihter, Adnan Bey ve Behlül arasındaki yasak aşk. Servet-i Fünun romanının zirvesi; AYT edebiyatta da karşına çıkar.',1,'#5b2a4a'],
+ ['ask','Çalıkuşu','Reşat Nuri Güntekin','Feride\'nin Anadolu\'da öğretmenlik yolculuğu ve Kâmran\'a kırgın aşkı. Hem tatlı hem hüzünlü.',1,'#3c6e4a'],
+ ['ask','Eylül','Mehmet Rauf','Türk edebiyatının ilk psikolojik romanı sayılır; bir evlilik içinde filizlenen sessiz, imkânsız bir aşk.',1,'#8a5a2b'],
+ ['ask','Huzur','Ahmet Hamdi Tanpınar','Mümtaz ve Nuran\'ın İstanbul\'un renkleri ve musikisiyle örülü aşkı. Ağır ama çok güzel.',1,'#2d4a6b'],
+ ['ask','Beyaz Geceler','Fyodor Dostoyevski','Yalnız bir hayalperestin dört gecelik aşkı. Kısa; Dostoyevski\'ye başlamak için ideal.',0,'#4a5a7a'],
+ ['ask','Gurur ve Önyargı','Jane Austen','Elizabeth Bennet ile Bay Darcy: önyargıların yavaş yavaş aşka dönüştüğü zekice, esprili bir klasik.',0,'#6b3a5a'],
+ ['ask','Uğultulu Tepeler','Emily Brontë','Heathcliff ile Catherine\'in kuşaklar boyu süren yıkıcı tutkusu. Karanlık ve fırtınalı.',0,'#3a3a4a'],
+ ['ask','Jane Eyre','Charlotte Brontë','Güçlü, bağımsız bir genç kadın ve Rochester\'la gizemli bir aşk. Hem aşk hem kendini bulma romanı.',0,'#5a4a3a'],
+ ['ask','Romeo ve Juliet','William Shakespeare','Düşman iki ailenin çocukları arasındaki en ünlü trajik aşk.',0,'#8c2f3a'],
+ ['ask','Genç Werther\'in Acıları','Johann Wolfgang von Goethe','Mektuplarla anlatılan karşılıksız bir aşk; Romantizm\'in sembol eseri.',0,'#5a6b3a'],
+ ['ask','Anna Karenina','Lev Tolstoy','Toplumun kurallarına meydan okuyan bir aşk ve bedeli. Uzun ama unutulmaz.',0,'#4a2a2a'],
+ ['klasik','Hamlet','William Shakespeare','Ophelia\'nın da geçtiği büyük trajedi: intikam, şüphe ve "olmak ya da olmamak".',0,'#2a3a3a'],
+ ['klasik','Suç ve Ceza','Fyodor Dostoyevski','Raskolnikov\'un işlediği suçtan sonraki vicdan fırtınası. Psikolojik romanın doruğu.',0,'#3a2a2a'],
+ ['klasik','Küçük Prens','Antoine de Saint-Exupéry','Bir çocuğun gözünden sevgi, sorumluluk ve büyümek. Her yaşta ayrı anlamlar verir.',0,'#2f5a8a'],
+ ['klasik','Martin Eden','Jack London','Hiçbir şeyden kendini yetiştirip yazar olmaya çalışan bir gencin tutkulu mücadelesi. Ders çalışırken ilham verir.',0,'#7a5a2a'],
+ ['klasik','Dönüşüm','Franz Kafka','Bir sabah böceğe dönüşerek uyanan Gregor Samsa. Kısa, tuhaf ve düşündürücü.',0,'#4a4a2a'],
+ ['klasik','Fareler ve İnsanlar','John Steinbeck','İki arkadaşın küçük bir çiftlik hayali. Kısa ve çok dokunaklı.',0,'#6b5a3a'],
+ ['klasik','1984','George Orwell','Her şeyin izlendiği bir distopya. Özgürlük ve gerçek üzerine.',0,'#3a3a3a'],
+ ['turk','Tutunamayanlar','Oğuz Atay','Türk romanında modernizmin başyapıtı; ironik, hüzünlü, çok katmanlı.',1,'#2a4a5a'],
+ ['turk','Saatleri Ayarlama Enstitüsü','Ahmet Hamdi Tanpınar','Doğu-Batı arasında sıkışan toplumu ironik bir dille anlatan roman.',1,'#5a4a2a'],
+ ['turk','İnce Memed','Yaşar Kemal','Çukurova\'da ağaya başkaldıran bir gencin destansı hikâyesi.',1,'#6b3a2a'],
+ ['turk','Sinekli Bakkal','Halide Edip Adıvar','II. Abdülhamit dönemi İstanbul\'unda Rabia\'nın hikâyesi.',1,'#3a5a4a'],
+ ['turk','Yaban','Yakup Kadri Karaosmanoğlu','Kurtuluş Savaşı yıllarında Anadolu köyüne giden bir aydının yalnızlığı.',1,'#5a5a3a'],
+ ['turk','Kuyucaklı Yusuf','Sabahattin Ali','Kasaba hayatı, haksızlık ve Yusuf\'la Muazzez\'in aşkı.',1,'#7a3a2a'],
+ ['siir','Kendi Gök Kubbemiz','Yahya Kemal Beyatlı','İstanbul, deniz, ölüm ve tarih üzerine ölçülü, musikili şiirler.',1,'#2a3a6b'],
+ ['siir','Piyale / Göl Saatleri','Ahmet Haşim','Akşam, göl ve renklerle örülü sembolist şiirler. Ophelia\'nın dünyasına çok yakın.',1,'#6b4a2a'],
+ ['siir','Memleketimden İnsan Manzaraları','Nazım Hikmet','Halkın hayatından insan portreleri; destansı bir şiir romanı.',1,'#8c2f2f'],
+ ['siir','Bütün Şiirleri','Orhan Veli Kanık','Garip akımı: sade, gündelik dil, ince bir mizah.',1,'#4a6b5a'],
+ ['siir','Üvercinka','Cemal Süreya','İkinci Yeni\'nin aşk ve tutku dolu, şaşırtıcı imgeli şiirleri.',1,'#7a2a5a'],
+ ['siir','Ben Sana Mecburum','Attila İlhan','Romantik, şehirli, unutulmaz aşk şiirleri.',1,'#3a2a5a'],
+ ['siir','Monna Rosa','Sezai Karakoç','Karşılıksız bir aşkın en bilinen şiirlerinden.',1,'#8a3a4a'],
+ ['siir','Soneler','William Shakespeare','Aşk, zaman ve güzellik üzerine 154 sone.',0,'#4a3a2a'],
+ ['siir','Şiirler','Emily Dickinson','Kısa, yoğun, tuhaf derecede modern şiirler; umut, doğa ve ölüm.',0,'#5a6b7a']
+];
+const KAT=[['hepsi','Hepsi'],['ask','💕 Aşk romanları'],['klasik','Klasikler'],['turk','Türk edebiyatı'],['siir','Şiir kitapları'],['ayt','AYT\'de çıkar'],['liste','📌 Okuma listem']];
+const SIIR=[
+ ['Gelin tanış olalım\nİşi kolay kılalım\nSevelim sevilelim\nDünya kimseye kalmaz','Yunus Emre (13.–14. yy.)'],
+ ['Shall I compare thee to a summer\'s day?\nThou art more lovely and more temperate:\nRough winds do shake the darling buds of May,\nAnd summer\'s lease hath all too short a date;','William Shakespeare, 18. Sone (1609)'],
+ ['"Hope" is the thing with feathers -\nThat perches in the soul -\nAnd sings the tune without the words -\nAnd never stops - at all -','Emily Dickinson (1891)']
+];
+let kkat='hepsi',LISTE=[];try{LISTE=JSON.parse(localStorage.getItem('oph-okuma')||'[]')}catch(e){LISTE=[]}
+const listeKaydet=()=>{try{localStorage.setItem('oph-okuma',JSON.stringify(LISTE))}catch(e){}};
+function kitapCiz(){
+  const sr=SIIR[doy%SIIR.length];$('#siir').innerHTML='<div class="yz">Günün şiiri</div><pre></pre><div class="yz"></div>';$('#siir pre').textContent=sr[0];$('#siir .yz:last-child').textContent='— '+sr[1];
+  $('#kkat').innerHTML=KAT.map(([k,a])=>`<button type="button" data-k="${k}" aria-pressed="${k===kkat}">${a}${k==='liste'?' ('+LISTE.length+')':''}</button>`).join('');
+  const L=KITAP.filter(b=>kkat==='hepsi'||b[0]===kkat||(kkat==='ayt'&&b[4])||(kkat==='liste'&&LISTE.includes(b[1])));
+  $('#klist').innerHTML=L.length?L.map(b=>{const var0=LISTE.includes(b[1]);return `<article class="kc"><div class="kap" style="background:linear-gradient(160deg,${b[5]},#111)">${esc(b[1])}</div><div><h4>${esc(b[1])}</h4><div class="yz">${esc(b[2])}</div><p>${esc(b[3])}</p>${b[4]?'<span class="tg2">AYT edebiyat</span>':''}<div class="act" style="margin-top:6px"><button type="button" data-l="${esc(b[1])}" aria-pressed="${var0}">${var0?'📌 Listemde':'📌 Listeye ekle'}</button><button type="button" data-o="${esc(b[1])}|${esc(b[2])}">Ophelia\'ya sor</button></div></div></article>`}).join(''):'<p class="note">Okuma listen boş. Beğendiğin kitaplarda "📌 Listeye ekle"ye bas.</p>';
+}
+$('#kkat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;kkat=b.dataset.k;kitapCiz()});
+$('#klist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.l){const t=b.dataset.l;LISTE=LISTE.includes(t)?LISTE.filter(x=>x!==t):[...LISTE,t];listeKaydet();kitapCiz();return}
+  if(b.dataset.o){const [t,y]=b.dataset.o.split('|');kSor(`"${t}" (${y}) hakkında bana spoiler vermeden anlatır mısın? Neden okumalıyım, bana uygun mu?`)}});
+const KSYS=`Senin adın Ophelia; ophel.ai uygulamasında edebiyatı çok seven, sıcak ve samimi bir okuma arkadaşısın. Türkçe yaz. Kullanıcı genellikle üniversite sınavına hazırlanan bir genç. Kitap, roman, aşk romanı, şiir ve yazar önerileri ver; zevkini öğrenmek için sorular sor; önerirken neden seveceğini kısaca anlat. Spoiler vermeden önce mutlaka sor. Uygun olduğunda AYT Türk Dili ve Edebiyatı ile bağlantı kur (dönem, akım, yazar-eser). Şiir paylaşırken telif kurallarına uy: yalnızca 1929'dan önce yayımlanmış ve kelimesi kelimesine emin olduğun şiirlerin metnini yaz; diğer şiirler için şiirin adını, şairini ve neyi anlattığını söyle, metnini yazma. Romanlardan uzun alıntı yapma. Gerçek olmayan kitap ya da yazar uydurma; emin değilsen söyle. Kısa ve sohbet havasında yaz; Markdown kullanabilirsin.`;
+let KH=[];try{KH=JSON.parse(localStorage.getItem('oph-kitap-hist')||'[]')}catch(e){KH=[]}
+const kKaydet=()=>{try{localStorage.setItem('oph-kitap-hist',JSON.stringify(KH.slice(-30)))}catch(e){}};
+function kBalon(m){const d=document.createElement('div');d.className='msg '+(m.role==='user'?'u':'a');if(m.role==='user')d.textContent=m.text;else{d.innerHTML=md(m.text);tex(d)}return d}
+function kLogCiz(){const l=$('#klog');if(!KH.length)return;l.innerHTML='';KH.forEach(m=>l.appendChild(kBalon(m)));l.scrollTop=l.scrollHeight}
+kLogCiz();
+$('#kquick').innerHTML=['Bana bir aşk romanı öner','Kısa ve etkileyici bir klasik öner','Ahmet Haşim\'in şiir dünyasını anlat','AYT için hangi romanları bilmeliyim?'].map(q=>`<button type="button">${esc(q)}</button>`).join('');
+$('#kquick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)kSor(b.textContent)});
+let kBusy=false;
+async function kSor(t){
+  t=(t||$('#kq').value).trim();if(!t||kBusy)return;if(!ready()){needKey();return}
+  show('kitap');const l=$('#klog');if(!KH.length)l.innerHTML='';
+  const um={role:'user',text:t};KH.push(um);l.appendChild(kBalon(um));$('#kq').value='';
+  const ad=document.createElement('div');ad.className='msg a';ad.innerHTML='<span class="typing">Ophelia düşünüyor…</span>';l.appendChild(ad);l.scrollTop=l.scrollHeight;
+  kBusy=true;$('#ksend').disabled=true;
+  try{const past=KH.slice(-12).map(m=>({role:m.role,content:m.text}));
+    const txt=await gem({system:KSYS,messages:past,onText:x=>{ad.innerHTML=md(x);l.scrollTop=l.scrollHeight}});
+    const am={role:'assistant',text:txt};KH.push(am);ad.replaceWith(kBalon(am));kKaydet();
+  }catch(err){ad.innerHTML='';const p=document.createElement('span');p.className='typing';p.textContent=err?.message||'Bir sorun oldu, tekrar dener misin?';ad.appendChild(p);KH.pop()}
+  kBusy=false;$('#ksend').disabled=false;l.scrollTop=l.scrollHeight;
+}
+$('#ksend').addEventListener('click',()=>kSor());
+$('#kq').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();kSor()}});
+
+/* oyun */
+let oyunHazir=false;
+function oyunAc(){if(oyunHazir||!window.OphelBahce)return;oyunHazir=true;OphelBahce.baslat($('#oyun'))}
+
+/* keşfet: Wikimedia Commons'tan Pinterest tarzı akış (uygulama içinde) */
+const KF=[['Ophelia','Ophelia painting'],['Ön-Rafaelit','Pre-Raphaelite painting'],['Waterhouse','John William Waterhouse painting'],['Monet','Claude Monet painting'],['Van Gogh','Vincent van Gogh painting'],['Kütüphane','library interior'],['Okuyan kadın','woman reading painting'],['Çiçekler','flower still life painting'],['Gece gökyüzü','night sky stars'],['Japon baskı','ukiyo-e woodblock print'],['📌 Panom','__pano']];
+let kfq=KF[0][1],kfOff=0,kfBitti=false,kfYuk=false,kfSecili=null,kfObs=null;
+let PANO=[];try{PANO=JSON.parse(localStorage.getItem('oph-pano')||'[]')}catch(e){PANO=[]}
+const panoKaydet=()=>{try{localStorage.setItem('oph-pano',JSON.stringify(PANO.slice(0,300)))}catch(e){}};
+const txt0=h=>{try{return new DOMParser().parseFromString(String(h||''),'text/html').body.textContent.trim()}catch(e){return ''}};
+function kfSekCiz(){$('#kfSek').innerHTML=KF.map(([a,q])=>`<button type="button" data-q="${esc(q)}" aria-pressed="${q===kfq}">${esc(a)}${q==='__pano'?' ('+PANO.length+')':''}</button>`).join('')}
+function kfKart(it){const d=document.createElement('div');d.className='kf-it';const img=document.createElement('img');img.loading='lazy';img.alt=it.title||'';img.referrerPolicy='no-referrer';img.src=it.thumb;if(it.w&&it.h)img.style.aspectRatio=it.w+'/'+it.h;
+  const k=document.createElement('button');k.type='button';k.className='kf-k';const kayitli=PANO.some(p=>p.thumb===it.thumb);k.setAttribute('aria-pressed',kayitli);k.setAttribute('aria-label','Panoma kaydet');k.textContent='📌';
+  k.onclick=e=>{e.stopPropagation();panoDegis(it);k.setAttribute('aria-pressed',PANO.some(p=>p.thumb===it.thumb))};
+  d.onclick=()=>kfAc(it);d.append(img,k);return d}
+function panoDegis(it){PANO=PANO.some(p=>p.thumb===it.thumb)?PANO.filter(p=>p.thumb!==it.thumb):[it,...PANO];panoKaydet();kfSekCiz()}
+async function kfGetir(){
+  if(kfYuk||kfBitti)return;
+  if(kfq==='__pano'){$('#kfGrid').innerHTML='';PANO.forEach(it=>$('#kfGrid').appendChild(kfKart(it)));$('#kfSon').textContent=PANO.length?'':'Panon boş. Beğendiğin görsellerde 📌\'e bas.';kfBitti=true;return}
+  kfYuk=true;$('#kfSon').textContent='Yükleniyor…';
+  try{
+    const u='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=24&gsroffset='+kfOff+'&gsrsearch='+encodeURIComponent(kfq+' filetype:bitmap')+'&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=500&iiextmetadatafilter=Artist|LicenseShortName|ObjectName';
+    const r=await fetch(u);const d=await r.json();
+    const pages=Object.values(d?.query?.pages||{}).sort((a,b)=>(a.index||0)-(b.index||0));
+    for(const p of pages){const ii=p.imageinfo?.[0];if(!ii?.thumburl||!/^https:\/\/upload\.wikimedia\.org\//.test(ii.thumburl))continue;
+      const md0=ii.extmetadata||{};
+      $('#kfGrid').appendChild(kfKart({thumb:ii.thumburl,w:ii.thumbwidth,h:ii.thumbheight,title:txt0(md0.ObjectName?.value)||p.title.replace(/^File:|\.\w+$/g,''),artist:txt0(md0.Artist?.value),lic:txt0(md0.LicenseShortName?.value),page:/^https:\/\//.test(ii.descriptionurl)?ii.descriptionurl:''}))}
+    if(d.continue?.gsroffset)kfOff=d.continue.gsroffset;else kfBitti=true;
+    $('#kfSon').textContent=kfBitti?(pages.length?'Hepsi bu kadar.':'Sonuç bulunamadı; başka bir kelime dene.'):'';
+  }catch(e){$('#kfSon').textContent='Görseller yüklenemedi; internet bağlantını kontrol et.'}
+  kfYuk=false;
+}
+function kfYeni(q){kfq=q;kfOff=0;kfBitti=false;$('#kfGrid').innerHTML='';$('#kfAkis').scrollTop=0;kfSekCiz();kfGetir()}
+function kfAc(it){kfSecili=it;$('#kfImg').src=it.thumb.replace(/\/\d+px-/,'/1200px-');$('#kfImg').onerror=function(){this.onerror=null;this.src=it.thumb};$('#kfImg').alt=it.title||'';
+  const a=$('#kfAlt');a.textContent=[it.title,it.artist,it.lic].filter(Boolean).join(' · ')+' ';if(it.page){const l=document.createElement('a');l.href=it.page;l.target='_blank';l.rel='noopener';l.textContent='Kaynak: Wikimedia Commons';a.appendChild(l)}
+  $('#kfKaydet').textContent=PANO.some(p=>p.thumb===it.thumb)?'📌 Panomdan çıkar':'📌 Panoma kaydet';$('#kfBuyuk').setAttribute('data-open','')}
+$('#kfBx').onclick=()=>$('#kfBuyuk').removeAttribute('data-open');
+$('#kfBuyuk').addEventListener('click',e=>{if(e.target.id==='kfBuyuk')e.currentTarget.removeAttribute('data-open')});
+$('#kfKaydet').onclick=()=>{if(!kfSecili)return;panoDegis(kfSecili);$('#kfKaydet').textContent=PANO.some(p=>p.thumb===kfSecili.thumb)?'📌 Panomdan çıkar':'📌 Panoma kaydet';document.querySelectorAll('#kfGrid .kf-it').forEach(el=>{const im=el.querySelector('img');el.querySelector('.kf-k').setAttribute('aria-pressed',PANO.some(p=>p.thumb===im.src))})};
+$('#kfSek').addEventListener('click',e=>{const b=e.target.closest('button');if(b)kfYeni(b.dataset.q)});
+$('#kfForm').addEventListener('submit',e=>{e.preventDefault();const q=$('#kfQ').value.trim();if(q)kfYeni(q)});
+let kfIlk=true;
+function kesfetAc(){const k=$('#kesfet');k.setAttribute('data-open','');k.setAttribute('aria-hidden','false');if(kfIlk){kfIlk=false;kfSekCiz();kfGetir();
+  kfObs=new IntersectionObserver(es=>{if(es[0].isIntersecting)kfGetir()},{root:$('#kfAkis'),rootMargin:'400px'});kfObs.observe($('#kfSon'))}}
+function kesfetKapat(){const k=$('#kesfet');k.removeAttribute('data-open');k.setAttribute('aria-hidden','true')}
+$('#kesfetBtn').onclick=kesfetAc;$('#kfKapat').onclick=kesfetKapat;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#kfBuyuk').hasAttribute('data-open'))$('#kfBuyuk').removeAttribute('data-open');else kesfetKapat()}});
 
 /* tactics */
 const TK=[
