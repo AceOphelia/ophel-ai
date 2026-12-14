@@ -332,6 +332,12 @@ aside h3{font-size:17px;margin-bottom:8px}
           <input type="file" id="pdfin" accept="application/pdf,.pdf" hidden>
         </div>
         <p class="note" id="pdfmsg">Yüklediğin kitapçık bir sonraki açışında da burada olur.</p>
+        <div class="ktool" id="ktool" hidden role="toolbar" aria-label="Kalem araçları">
+          <div class="kt-g"><button type="button" data-km="gez" aria-pressed="true" title="Sayfayı kaydır">🖐 Kaydır</button><button type="button" data-km="kalem" aria-pressed="false">✏️ Kalem</button><button type="button" data-km="silgi" aria-pressed="false">🧽 Silgi</button></div>
+          <div class="kt-g" id="krenk"></div>
+          <label class="kt-g kt-k">Kalınlık<input type="range" id="kkal" min="1" max="12" value="3"></label>
+          <div class="kt-g"><button type="button" id="kgeri">↶ Geri al</button><button type="button" id="ktemiz">Sayfayı temizle</button></div>
+        </div>
         <div id="pdfv"></div>
       </div>
       <div id="optcol">
@@ -409,6 +415,18 @@ blockquote{margin:8px 0;padding:6px 12px;border-inline-start:3px solid var(--gol
 #pdfv{display:grid;gap:14px;margin-top:12px}
 .pg{position:relative;background:#fff;border-radius:10px;overflow:hidden;min-height:200px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .pg canvas{display:block;width:100%;height:auto}
+.pg canvas.cz{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y pinch-zoom}
+#pdfv.ciz .pg canvas.cz{touch-action:none;cursor:crosshair}
+#pdfv.sil .pg canvas.cz{cursor:cell}
+.ktool{position:sticky;top:8px;z-index:6;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;padding:8px 10px;background:rgba(14,28,26,.95);border:1.5px solid var(--gold);border-radius:14px;backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.ktool[hidden]{display:none}
+.kt-g{display:flex;gap:6px;align-items:center}
+.ktool button{min-height:40px;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:2px 10px;font-size:14px}
+.ktool button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);font-weight:700}
+.ktool .rk{width:32px;height:32px;min-height:32px;border-radius:50%;padding:0;border:2px solid rgba(255,255,255,.25)}
+.ktool .rk[aria-pressed=true]{outline:3px solid var(--gold);outline-offset:2px}
+.kt-k{font-size:13px;color:var(--mut);flex-direction:row}.kt-k input{width:90px;min-height:0;padding:0}
+@media(max-width:760px){.ktool{top:4px}.ktool button{min-height:38px;font-size:13px;padding:2px 8px}}
 .pg .pn{position:absolute;top:8px;left:8px;background:rgba(8,16,14,.8);color:var(--gold);font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px}
 .pg .po{position:absolute;right:8px;bottom:8px;min-height:40px;border:0;border-radius:999px;background:var(--blue);color:#06141a;font-weight:700;padding:6px 14px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 .pg .ld{display:grid;place-items:center;height:240px;color:#555;font-size:14px}
@@ -1353,12 +1371,59 @@ function pdfjsYukle(){
     sc.onload=()=>{pdfLib=window.pdfjsLib;pdfLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(pdfLib)};
     sc.onerror=()=>no(new Error('PDF okuyucu yüklenemedi; internet bağlantını kontrol et.'));document.head.appendChild(sc)});
 }
+/* kitapçık üzerine kalem ve silgi */
+const KRENK=['#1a1a1a','#1f4fd1','#d32f2f','#1b8a3e','#e08a00'];
+let kmod='gez',krenk=KRENK[1],kkal=3,kAd='',CIZ={},kSon=null,kTmr=null;
+$('#krenk').innerHTML=KRENK.map(c=>`<button type="button" class="rk" data-rk="${c}" style="background:${c}" aria-label="Renk" aria-pressed="${c===krenk}"></button>`).join('');
+function kModAyarla(m){kmod=m;document.querySelectorAll('[data-km]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.km===m));const v=$('#pdfv');v.classList.toggle('ciz',m!=='gez');v.classList.toggle('sil',m==='silgi')}
+document.querySelectorAll('[data-km]').forEach(b=>b.onclick=()=>kModAyarla(b.dataset.km));
+$('#krenk').addEventListener('click',e=>{const b=e.target.closest('[data-rk]');if(!b)return;krenk=b.dataset.rk;document.querySelectorAll('[data-rk]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(kmod!=='kalem')kModAyarla('kalem')});
+$('#kkal').oninput=e=>kkal=+e.target.value;
+function kSakla(){clearTimeout(kTmr);kTmr=setTimeout(()=>{IDB.put('cizim:'+kAd,CIZ).catch(()=>{})},400)}
+function kCizgi(g,cz,st,bas){                       // bir çizgiyi (ya da son parçasını) çiz
+  const W=cz.width,H=cz.height,p=st.p;if(!p.length)return;
+  g.save();g.globalCompositeOperation=st.m==='e'?'destination-out':'source-over';g.strokeStyle=st.c;g.lineCap='round';g.lineJoin='round';g.lineWidth=Math.max(1,st.w*W);
+  g.beginPath();const i0=Math.max(0,bas||0);g.moveTo(p[i0][0]*W,p[i0][1]*H);
+  if(p.length===1){g.lineTo(p[0][0]*W+.01,p[0][1]*H)}for(let i=i0+1;i<p.length;i++)g.lineTo(p[i][0]*W,p[i][1]*H);g.stroke();g.restore();
+}
+function kYeniden(cz,i){const g=cz.getContext('2d');g.clearRect(0,0,cz.width,cz.height);(CIZ[i]||[]).forEach(st=>kCizgi(g,cz,st))}
+function kKatman(el,c,i){
+  const cz=document.createElement('canvas');cz.className='cz';cz.width=c.width;cz.height=c.height;el.insertBefore(cz,c.nextSibling);
+  kYeniden(cz,i);let st=null,pid=null;
+  const nokta=e=>{const r=cz.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+  cz.addEventListener('pointerdown',e=>{
+    const kalemle=e.pointerType==='pen';
+    if(kmod==='gez'&&!kalemle)return;                 // kaydırma modunda parmak/fare sayfayı kaydırır; Apple Pencil yine yazar
+    if(st&&e.pointerType==='touch'&&st.kalem)return;   // kalemle yazarken avuç dokunuşlarını yok say
+    e.preventDefault();cz.setPointerCapture(e.pointerId);pid=e.pointerId;
+    const m=kmod==='silgi'?'e':'k';
+    st={m,c:krenk,w:(m==='e'?Math.max(14,kkal*5):kkal)/cz.getBoundingClientRect().width,p:[nokta(e)],kalem:kalemle};
+    (CIZ[i]=CIZ[i]||[]).push(st);kSon=i;kCizgi(cz.getContext('2d'),cz,st);
+  });
+  cz.addEventListener('pointermove',e=>{
+    if(!st||e.pointerId!==pid)return;e.preventDefault();
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];const n=st.p.length;
+    for(const ev of evs)st.p.push(nokta(ev));kCizgi(cz.getContext('2d'),cz,st,n-1);
+  });
+  const bitir=e=>{if(!st||e.pointerId!==pid)return;delete st.kalem;st.p=st.p.map(([x,y])=>[+x.toFixed(4),+y.toFixed(4)]);st=null;pid=null;kSakla()};
+  cz.addEventListener('pointerup',bitir);cz.addEventListener('pointercancel',bitir);
+  el._cz=cz;
+}
+function gorunenSayfa(){let en=null,max=0;document.querySelectorAll('#pdfv .pg').forEach(el=>{const r=el.getBoundingClientRect();const g=Math.min(innerHeight,r.bottom)-Math.max(0,r.top);if(g>max){max=g;en=+el.dataset.p}});return en}
+$('#kgeri').onclick=()=>{if(kSon==null)kSon=gorunenSayfa();if(kSon==null||!CIZ[kSon]?.length)return;CIZ[kSon].pop();const el=document.querySelector(`#pdfv .pg[data-p="${kSon}"]`);if(el?._cz)kYeniden(el._cz,kSon);kSakla()};
+let kTemizOnay=false;
+$('#ktemiz').onclick=e=>{const sy=gorunenSayfa();if(sy!=null)kSon=sy;if(kSon==null)return;if(!kTemizOnay){kTemizOnay=true;e.target.textContent='Emin misin?';setTimeout(()=>{kTemizOnay=false;e.target.textContent='Sayfayı temizle'},2500);return}
+  kTemizOnay=false;e.target.textContent='Sayfayı temizle';CIZ[kSon]=[];const el=document.querySelector(`#pdfv .pg[data-p="${kSon}"]`);if(el?._cz)kYeniden(el._cz,kSon);kSakla()};
+window.ophelKalem={cizim:()=>CIZ,resim:(el,c)=>sayfaResmi(el,c)};   // test ve hata ayıklama için
+function sayfaResmi(el,c){const t=document.createElement('canvas');t.width=c.width;t.height=c.height;const g=t.getContext('2d');g.drawImage(c,0,0);if(el._cz)g.drawImage(el._cz,0,0);return t}
 async function pdfGoster(blob,ad){
+  kAd=ad;CIZ={};kSon=null;try{CIZ=(await IDB.get('cizim:'+ad))||{}}catch(_){CIZ={}}
+  $('#ktool').hidden=false;kModAyarla('gez');
   const v=$('#pdfv'),m=$('#pdfmsg');v.innerHTML='';m.textContent='Kitapçık açılıyor…';
   try{
     const lib=await pdfjsYukle();
     const doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
-    m.textContent=`${ad} · ${doc.numPages} sayfa. Takıldığın sayfada "Ophelia'ya sor"a bas.`;
+    m.textContent=`${ad} · ${doc.numPages} sayfa. ✏️ Kalem ile sayfanın üzerinde çözebilir, takıldığın sayfada "Ophelia'ya sor"a basabilirsin.`;
     $('#pdfkal').hidden=false;$('.cgrid').classList.add('has');$('#tooptik').hidden=false;
     pdfObs?.disconnect();
     pdfObs=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting&&!e.target.dataset.ok){e.target.dataset.ok=1;sayfaCiz(doc,+e.target.dataset.p,e.target)}}},{rootMargin:'600px 0px'});
@@ -1368,9 +1433,9 @@ async function pdfGoster(blob,ad){
 async function sayfaCiz(doc,i,el){
   try{const pg=await doc.getPage(i);const w=el.clientWidth||600;const vp0=pg.getViewport({scale:1});const sc=Math.min(3,(w*Math.min(2,devicePixelRatio||1))/vp0.width);const vp=pg.getViewport({scale:sc});
     const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
-    el.querySelector('.ld')?.remove();el.prepend(c);
+    el.querySelector('.ld')?.remove();el.prepend(c);kKatman(el,c,i);
     const b=document.createElement('button');b.type='button';b.className='po';b.textContent="📸 Ophelia'ya sor";
-    b.onclick=()=>c.toBlob(bl=>{if(!bl)return;setImg(new File([bl],`sayfa-${i}.jpg`,{type:'image/jpeg'}));show('sohbet');$('#q').value=`Bu, çıkmış bir YKS kitapçığının ${i}. sayfası. … numaralı soruyu adım adım çözer misin?`;scrollTo({top:document.documentElement.scrollHeight});setTimeout(()=>{const q=$('#q');q.focus();const k=q.value.indexOf('…');q.setSelectionRange(k,k+1)},300)},'image/jpeg',.9);
+    b.onclick=()=>sayfaResmi(el,c).toBlob(bl=>{if(!bl)return;setImg(new File([bl],`sayfa-${i}.jpg`,{type:'image/jpeg'}));show('sohbet');$('#q').value=`Bu, çıkmış bir YKS kitapçığının ${i}. sayfası. … numaralı soruyu adım adım çözer misin?`;scrollTo({top:document.documentElement.scrollHeight});setTimeout(()=>{const q=$('#q');q.focus();const k=q.value.indexOf('…');q.setSelectionRange(k,k+1)},300)},'image/jpeg',.9);
     el.appendChild(b);
     const sb=document.createElement('button');sb.type='button';sb.className='btn sim';sb.textContent='✨ Bu sayfaya benzer sorular';
     const kutu=document.createElement('div');kutu.className='simq';kutu.addEventListener('click',qsClick);
@@ -1383,7 +1448,7 @@ $('#pdfin').addEventListener('change',async e=>{const f=e.target.files[0];e.targ
   if(f.size>60*1024*1024){$('#pdfmsg').textContent='Dosya çok büyük (60 MB üstü).';return}
   try{await IDB.put('kitapcik',{ad:f.name,blob:f})}catch(_){}
   pdfGoster(f,f.name)});
-$('#pdfkal').addEventListener('click',async()=>{try{await IDB.del('kitapcik')}catch(_){}pdfObs?.disconnect();$('#pdfv').innerHTML='';$('#pdfkal').hidden=true;$('#tooptik').hidden=true;$('.cgrid').classList.remove('has');$('#pdfmsg').textContent='Kitapçık kaldırıldı.'});
+$('#pdfkal').addEventListener('click',async()=>{try{await IDB.del('kitapcik')}catch(_){}$('#ktool').hidden=true;pdfObs?.disconnect();$('#pdfv').innerHTML='';$('#pdfkal').hidden=true;$('#tooptik').hidden=true;$('.cgrid').classList.remove('has');$('#pdfmsg').textContent='Kitapçık kaldırıldı.'});
 $('#tooptik').addEventListener('click',()=>$('#optcol').scrollIntoView({behavior:'smooth'}));
 async function benzerUret(c,i,btn,kutu){
   if(!ready()){needKey();return}
@@ -1391,7 +1456,7 @@ async function benzerUret(c,i,btn,kutu){
   const t0=Date.now();const list=[];
   const tik=setInterval(()=>{st.textContent=`Ophelia sayfayı inceliyor ve benzer sorular yazıyor… ${list.length} hazır (${Math.round((Date.now()-t0)/1000)} sn)`},1000);
   try{
-    const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));const img=(await shrink(new File([bl],'sayfa.jpg',{type:'image/jpeg'}))).blob;
+    const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));/* benzer sorular için çizimsiz sayfa */const img=(await shrink(new File([bl],'sayfa.jpg',{type:'image/jpeg'}))).blob;
     const prompt=`Ekteki görsel, çıkmış bir YKS (TYT/AYT) soru kitapçığının ${i}. sayfası. Sayfadaki HER soru için konusunu, kazanımını ve soru tarzını belirle; her biri için 1 adet YENİ ve ÖZGÜN benzer soru yaz. Soruları kesinlikle kopyalama: sayıları, isimleri, bağlamı ve şıkları değiştir; aynı bilgi ve beceriyi ölçsün, zorluğu benzer olsun. Şekil gerektiren sorularda şekli metinle tarif et. Türkçe yaz, matematiği LaTeX ile $...$ içinde yaz, her cevabı kendin doğrula, tek doğru şık olsun.
 ÇIKTI: Her soruyu AYRI BİR SATIRDA tek satırlık geçerli JSON olarak yaz; başka hiçbir metin, başlık ya da kod bloğu yazma. JSON içinde ters bölüleri \\\\ olarak kaçır.
 Biçim: {"kaynak":"sayfadaki soru numarası","konu":"...","soru":"...","secenekler":["...","...","...","...","..."],"dogru":"A","cozum":"3-5 kısa adım","taktik":"tek cümle"}
