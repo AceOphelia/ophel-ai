@@ -1,0 +1,23 @@
+{
+  "name": "ophel.ai — YKS Koçu",
+  "short_name": "ophel.ai",
+  "description": "YKS (TYT/AYT) için yapay zeka çalışma koçu: soru çözme, fotoğraftan çözüm, deneme soruları, taktikler, pomodoro ve çalışma planı.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#08161d",
+  "theme_color": "#08161d",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Koçla konuş", "url": "./#sohbet", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Çalışma odası", "url": "./#oda", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Soru üret", "url": "./#pratik", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
