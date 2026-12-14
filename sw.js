@@ -1,6 +1,6 @@
 // ophel.ai service worker: uygulamanın kendisini önbelleğe alır, böylece
 // internet yokken de açılır (koç cevapları için internet gerekir).
-const VERSION = 'ophel-v11';
+const VERSION = 'ophel-v13';
 const SHELL = [
   './',
   './index.html',
@@ -36,7 +36,7 @@ self.addEventListener('fetch', e => {
   // Sayfa: önce ağ (güncel sürüm), olmazsa önbellek
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })
         .then(r => { caches.open(VERSION).then(c => c.put('./index.html', r.clone())); return r; })
         .catch(() => caches.match('./index.html'))
     );
@@ -46,7 +46,7 @@ self.addEventListener('fetch', e => {
   // Diğer dosyalar: önbellekten hemen ver, arkada güncelle
   e.respondWith(
     caches.match(req).then(hit => {
-      const net = fetch(req)
+      const net = fetch(same ? new Request(req, { cache: 'no-cache' }) : req)
         .then(r => { if (r.ok || r.type === 'opaque') caches.open(VERSION).then(c => c.put(req, r.clone())); return r; })
         .catch(() => hit);
       return hit || net;

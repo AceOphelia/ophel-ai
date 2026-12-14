@@ -312,21 +312,39 @@ aside h3{font-size:17px;margin-bottom:8px}
   </div>
   <div id="pm-cikmis" hidden>
     <div class="box" style="margin-bottom:16px">
-      <h3>1. Kitapçığı aç</h3>
-      <p>ÖSYM, her yıl YKS'nin temel soru kitapçıklarını ve cevap anahtarlarını kendi sitesinde yayımlıyor. Soruları ÖSYM'nin izni olmadan çoğaltmak yasak olduğu için uygulamaya kopyalamıyoruz; resmi kitapçıktan çözüyorsun.</p>
-      <p><a href="https://www.osym.gov.tr/TR,34128/2026-yuksekogretim-kurumlari-sinavi-2026-yks-temel-soru-kitapciklari-ve-cevap-anahtarlari-yayimlandi-21062026.html" target="_blank" rel="noopener">2026-YKS soru kitapçıkları ve cevap anahtarları (ÖSYM) ↗</a></p>
-      <p class="note">Önceki yıllar için osym.gov.tr adresinde "YKS temel soru kitapçıkları" diye arat. Takıldığın sorunun fotoğrafını Ophelia'ya atabilirsin.</p>
+      <h3>1. Kitapçığı ÖSYM'den indir</h3>
+      <ol class="steps">
+        <li>ÖSYM'nin sitesine gir: <a href="https://www.osym.gov.tr" target="_blank" rel="noopener">osym.gov.tr ↗</a></li>
+        <li>Sağ üstteki aramaya <b>"YKS temel soru kitapçıkları"</b> yaz ve istediğin yılı aç.</li>
+        <li>TYT ya da AYT kitapçığının PDF'ini ve cevap anahtarını cihazına indir.</li>
+      </ol>
+      <p class="note">Sorular ÖSYM'ye aittir ve izinsiz çoğaltılamaz; bu yüzden uygulamada yayınlanmaz. İndirdiğin PDF yalnızca senin cihazında açılır, hiçbir yere gönderilmez.</p>
     </div>
-    <div class="box">
-      <h3>2. Optik formu doldur</h3>
-      <div class="form" style="border:0;padding:0;background:none">
-        <label>Yıl<input id="o-yil" type="number" min="2018" max="2030" value="2026"></label>
-        <label>Test<select id="o-test"></select></label>
-        <button class="btn" id="o-go" type="button">Başlat</button>
+    <div class="cgrid">
+      <div class="box" id="pdfbox">
+        <h3>2. Kitapçığı yükle</h3>
+        <div class="row" style="justify-content:start">
+          <button class="btn" id="pdfsec" type="button">📄 PDF kitapçığı seç</button>
+          <button class="btn ghost" id="pdfkal" type="button" hidden>Kaldır</button>
+          <input type="file" id="pdfin" accept="application/pdf,.pdf" hidden>
+        </div>
+        <p class="note" id="pdfmsg">Yüklediğin kitapçık bir sonraki açışında da burada olur.</p>
+        <div id="pdfv"></div>
       </div>
-      <div id="optik"></div>
+      <div id="optcol">
+        <div class="box">
+          <h3>3. Optik formu doldur</h3>
+          <div class="form" style="border:0;padding:0;background:none">
+            <label>Yıl<input id="o-yil" type="number" min="2018" max="2030" value="2026"></label>
+            <label>Test<select id="o-test"></select></label>
+            <button class="btn" id="o-go" type="button">Başlat</button>
+          </div>
+          <div id="optik"></div>
+        </div>
+        <div class="box" style="margin-top:16px"><h3>Geçmiş denemelerin</h3><div id="o-gecmis" class="note">Henüz kayıt yok.</div></div>
+      </div>
     </div>
-    <div class="box" style="margin-top:16px"><h3>Geçmiş denemelerin</h3><div id="o-gecmis" class="note">Henüz kayıt yok.</div></div>
+    <button class="btn" id="tooptik" type="button" hidden>⬇ Optik forma git</button>
   </div>
 </section>
 
@@ -382,6 +400,20 @@ blockquote{margin:8px 0;padding:6px 12px;border-inline-start:3px solid var(--gol
 .osum div{background:var(--grid);border-radius:12px;padding:8px 14px;text-align:center}
 .osum b{display:block;font-size:24px;color:var(--gold)}
 .otm{font-variant-numeric:tabular-nums;color:var(--gold);font-weight:700}
+.steps{margin:6px 0 8px;padding-inline-start:22px}.steps li{margin:4px 0}.steps a{color:var(--gold)}
+.cgrid{display:grid;gap:16px}
+@media(min-width:1000px){.cgrid.has{grid-template-columns:minmax(0,1fr) 400px;align-items:start}.cgrid.has #optcol{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}.cgrid.has .og{grid-template-columns:1fr}}
+#pdfv{display:grid;gap:14px;margin-top:12px}
+.pg{position:relative;background:#fff;border-radius:10px;overflow:hidden;min-height:200px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.pg canvas{display:block;width:100%;height:auto}
+.pg .pn{position:absolute;top:8px;left:8px;background:rgba(8,16,14,.8);color:var(--gold);font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px}
+.pg .po{position:absolute;right:8px;bottom:8px;min-height:40px;border:0;border-radius:999px;background:var(--blue);color:#06141a;font-weight:700;padding:6px 14px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.pg .ld{display:grid;place-items:center;height:240px;color:#555;font-size:14px}
+.sim{margin-top:-4px;justify-self:start}
+.simq{display:grid;gap:12px}
+.simq .qc{border-color:rgba(236,208,138,.4)}
+#tooptik{position:fixed;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+@media(min-width:1000px){#tooptik{display:none}}
 </style>
 <section class="view" id="v-notlar">
   <h2>Notlarım</h2>
@@ -828,7 +860,7 @@ const qHTML=(t,w)=>'“'+esc(t)+'”<b>— '+esc(w)+'</b>';
 /* tabs */
 const VIEWS=['sohbet','oda','pratik','notlar','taktik','plan','cihaz','ayar'];
 const MORE=['taktik','plan','cihaz','ayar'];
-const show=v=>{document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('#tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v||(b.dataset.v==='more'&&MORE.includes(v))));if(v==='oda')drawStats();if(v==='notlar')notCiz()};
+const show=v=>{const to=document.getElementById('tooptik');if(to&&v!=='pratik')to.hidden=true;else if(to&&typeof pmode!=='undefined'&&pmode==='cikmis'&&document.getElementById('pdfv')?.children.length)to.hidden=false;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('#tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v||(b.dataset.v==='more'&&MORE.includes(v))));if(v==='oda')drawStats();if(v==='notlar')notCiz()};
 const mobile=()=>matchMedia('(max-width:760px)').matches;
 const nearEnd=()=>innerHeight+scrollY>=document.documentElement.scrollHeight-260;
 function toEnd(force){log.scrollTop=log.scrollHeight;if(mobile()&&(force||nearEnd()))scrollTo({top:document.documentElement.scrollHeight,behavior:force?'smooth':'auto'})}
@@ -1017,9 +1049,9 @@ async function ask(preset){
 
 /* practice */
 let score={d:0,y:0};
-let pmode='hizli';
+var pmode='hizli';
 const PM_LEAD={hizli:'Sorular anında, bu cihazda üretilir; sayılar her seferinde değişir ve cevaplar formülle hesaplandığı için her zaman doğrudur. Yanlış yaptıkların Notlar → Yanlış defteri\'ne düşer.',ai:'Ophelia konuna özel, ÖSYM tarzında yeni sorular yazar. Daha çeşitlidir ama birkaç saniye sürer.',cikmis:'Resmi ÖSYM kitapçığından çöz, cevaplarını optik forma işaretle; netini ve yanlışlarını anında gör.'};
-function setPM(m){pmode=m;document.querySelectorAll('.pm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pm===m));$('#pm-lead').textContent=PM_LEAD[m];$('#pm-soru').hidden=m==='cikmis';$('#pm-cikmis').hidden=m!=='cikmis';document.querySelectorAll('.ai-only').forEach(x=>x.style.display=m==='ai'?'':'none');$('#p-go').textContent=m==='ai'?'Ophelia soruları yazsın':'Soruları getir';if(m==='cikmis')oGecmis()}
+function setPM(m){pmode=m;document.querySelectorAll('.pm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pm===m));$('#pm-lead').textContent=PM_LEAD[m];$('#pm-soru').hidden=m==='cikmis';$('#pm-cikmis').hidden=m!=='cikmis';document.querySelectorAll('.ai-only').forEach(x=>x.style.display=m==='ai'?'':'none');$('#p-go').textContent=m==='ai'?'Ophelia soruları yazsın':'Soruları getir';if(m==='cikmis'){oGecmis();pdfGeriYukle()}$('#tooptik').hidden=!(m==='cikmis'&&$('#pdfv').children.length)}
 document.querySelectorAll('.pm button').forEach(b=>b.addEventListener('click',()=>setPM(b.dataset.pm)));
 $('#pf').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -1067,7 +1099,7 @@ function scanObjects(t){const out=[];let dep=0,st=-1,inS=false,esc2=false;
     if(c==='{'){if(dep++===0)st=i}else if(c==='}'&&dep>0&&--dep===0){try{out.push(JSON.parse(t.slice(st,i+1)))}catch(_){}}
   }return out}
 const L5='ABCDE';
-function addCard(list,i,s,d){
+function addCard(list,i,s,d,hedef){
   const q=list[i];
   const el=document.createElement('article');el.className='qc';el.dataset.i=i;
   el.innerHTML=`<div class="n">${i+1}.</div><div class="qt">${md(q.soru||'')}</div>
@@ -1075,9 +1107,9 @@ function addCard(list,i,s,d){
   <div class="sol"><b>Doğru cevap: ${esc(String(q.dogru||'').trim().charAt(0))}</b>${md(q.cozum||'')}<p><b>Taktik:</b> ${esc(q.taktik||'')}</p></div>
   <div class="act"><button type="button" data-a="show">Çözümü göster</button> <button type="button" data-a="koc">Ophelia'ya sor</button></div>`;
   el._q=q;el._sd=[s,d];
-  $('#qs').appendChild(el);tex(el);
+  (hedef||$('#qs')).appendChild(el);tex(el);
 }
-$('#qs').addEventListener('click',e=>{
+function qsClick(e){
   const b=e.target.closest('button');if(!b)return;const c=b.closest('.qc');const q=c._q;const [s,d]=c._sd;const ok=String(q.dogru||'').trim().charAt(0).toUpperCase();
   if(b.dataset.l){if(c.dataset.done)return;c.dataset.done=1;
     c.querySelectorAll('.opts button').forEach(x=>{if(x.dataset.l===ok)x.classList.add('ok')});
@@ -1087,7 +1119,8 @@ $('#qs').addEventListener('click',e=>{
   }
   if(b.dataset.a==='show')c.querySelector('.sol').classList.toggle('on');
   if(b.dataset.a==='koc'){const t=`${s} ${d} sorusu:\n${q.soru}\nŞıklar: ${(q.secenekler||[]).map((o,j)=>L5[j]+') '+o).join('  ')}\nBu soruyu bana daha ayrıntılı anlatır mısın?`;$('#q').value=t;show('sohbet');$('#q').focus()}
-});
+}
+$('#qs').addEventListener('click',qsClick);
 
 /* notlar */
 const DERSLER=['Matematik','Geometri','Fizik','Kimya','Biyoloji','Türkçe','Tarih','Coğrafya','Felsefe','Diğer'];
@@ -1176,6 +1209,73 @@ $('#optik').addEventListener('click',e=>{
 });
 function oGecmis(){const G=JSON.parse(LS('oph-optik')||'[]');const el=$('#o-gecmis');if(!G.length){el.textContent='Henüz kayıt yok.';return}
   el.innerHTML='<div class="scroll"><table class="mdt"><thead><tr><th>Tarih</th><th>Test</th><th>D</th><th>Y</th><th>B</th><th>Net</th></tr></thead><tbody>'+G.slice(0,20).map(g=>`<tr><td>${new Date(g.tarih).toLocaleDateString('tr-TR')}</td><td>${esc(g.yil+' '+g.ad)}</td><td>${g.D}</td><td>${g.Y}</td><td>${g.B}</td><td><b>${(+g.net).toLocaleString('tr-TR',{maximumFractionDigits:2})}</b></td></tr>`).join('')+'</tbody></table></div>'}
+/* kitapçık (PDF) görüntüleyici: dosya cihazda kalır */
+const IDB={db:null,open(){return this.db||(this.db=new Promise((ok,no)=>{try{const r=indexedDB.open('ophel',1);r.onupgradeneeded=()=>r.result.createObjectStore('dosya');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}))},
+  async put(k,v){const d=await this.open();return new Promise((ok,no)=>{const t=d.transaction('dosya','readwrite');t.objectStore('dosya').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)})},
+  async get(k){const d=await this.open();return new Promise((ok,no)=>{const q=d.transaction('dosya').objectStore('dosya').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})},
+  async del(k){const d=await this.open();return new Promise(ok=>{const t=d.transaction('dosya','readwrite');t.objectStore('dosya').delete(k);t.oncomplete=ok;t.onerror=ok})}};
+let pdfLib=null,pdfObs=null;
+function pdfjsYukle(){
+  if(pdfLib)return Promise.resolve(pdfLib);
+  return new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    sc.onload=()=>{pdfLib=window.pdfjsLib;pdfLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(pdfLib)};
+    sc.onerror=()=>no(new Error('PDF okuyucu yüklenemedi; internet bağlantını kontrol et.'));document.head.appendChild(sc)});
+}
+async function pdfGoster(blob,ad){
+  const v=$('#pdfv'),m=$('#pdfmsg');v.innerHTML='';m.textContent='Kitapçık açılıyor…';
+  try{
+    const lib=await pdfjsYukle();
+    const doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
+    m.textContent=`${ad} · ${doc.numPages} sayfa. Takıldığın sayfada "Ophelia'ya sor"a bas.`;
+    $('#pdfkal').hidden=false;$('.cgrid').classList.add('has');$('#tooptik').hidden=false;
+    pdfObs?.disconnect();
+    pdfObs=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting&&!e.target.dataset.ok){e.target.dataset.ok=1;sayfaCiz(doc,+e.target.dataset.p,e.target)}}},{rootMargin:'600px 0px'});
+    for(let i=1;i<=doc.numPages;i++){const d=document.createElement('div');d.className='pg';d.dataset.p=i;d.innerHTML=`<div class="ld">${i}. sayfa yükleniyor…</div><span class="pn">${i}. sayfa</span>`;v.appendChild(d);pdfObs.observe(d)}
+  }catch(err){m.textContent='Bu PDF açılamadı: '+(err?.message||'bilinmeyen hata')}
+}
+async function sayfaCiz(doc,i,el){
+  try{const pg=await doc.getPage(i);const w=el.clientWidth||600;const vp0=pg.getViewport({scale:1});const sc=Math.min(3,(w*Math.min(2,devicePixelRatio||1))/vp0.width);const vp=pg.getViewport({scale:sc});
+    const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+    el.querySelector('.ld')?.remove();el.prepend(c);
+    const b=document.createElement('button');b.type='button';b.className='po';b.textContent="📸 Ophelia'ya sor";
+    b.onclick=()=>c.toBlob(bl=>{if(!bl)return;setImg(new File([bl],`sayfa-${i}.jpg`,{type:'image/jpeg'}));show('sohbet');$('#q').value=`Bu, çıkmış bir YKS kitapçığının ${i}. sayfası. … numaralı soruyu adım adım çözer misin?`;scrollTo({top:document.documentElement.scrollHeight});setTimeout(()=>{const q=$('#q');q.focus();const k=q.value.indexOf('…');q.setSelectionRange(k,k+1)},300)},'image/jpeg',.9);
+    el.appendChild(b);
+    const sb=document.createElement('button');sb.type='button';sb.className='btn sim';sb.textContent='✨ Bu sayfaya benzer sorular';
+    const kutu=document.createElement('div');kutu.className='simq';kutu.addEventListener('click',qsClick);
+    sb.onclick=()=>benzerUret(c,i,sb,kutu);
+    el.after(sb,kutu);
+  }catch(e){el.querySelector('.ld')&&(el.querySelector('.ld').textContent=i+'. sayfa çizilemedi.')}
+}
+$('#pdfsec').addEventListener('click',()=>$('#pdfin').click());
+$('#pdfin').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(f.size>60*1024*1024){$('#pdfmsg').textContent='Dosya çok büyük (60 MB üstü).';return}
+  try{await IDB.put('kitapcik',{ad:f.name,blob:f})}catch(_){}
+  pdfGoster(f,f.name)});
+$('#pdfkal').addEventListener('click',async()=>{try{await IDB.del('kitapcik')}catch(_){}pdfObs?.disconnect();$('#pdfv').innerHTML='';$('#pdfkal').hidden=true;$('#tooptik').hidden=true;$('.cgrid').classList.remove('has');$('#pdfmsg').textContent='Kitapçık kaldırıldı.'});
+$('#tooptik').addEventListener('click',()=>$('#optcol').scrollIntoView({behavior:'smooth'}));
+async function benzerUret(c,i,btn,kutu){
+  if(!ready()){needKey();return}
+  btn.disabled=true;kutu.innerHTML='';const st=document.createElement('p');st.className='status';kutu.appendChild(st);
+  const t0=Date.now();const list=[];
+  const tik=setInterval(()=>{st.textContent=`Ophelia sayfayı inceliyor ve benzer sorular yazıyor… ${list.length} hazır (${Math.round((Date.now()-t0)/1000)} sn)`},1000);
+  try{
+    const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));const img=(await shrink(new File([bl],'sayfa.jpg',{type:'image/jpeg'}))).blob;
+    const prompt=`Ekteki görsel, çıkmış bir YKS (TYT/AYT) soru kitapçığının ${i}. sayfası. Sayfadaki HER soru için konusunu, kazanımını ve soru tarzını belirle; her biri için 1 adet YENİ ve ÖZGÜN benzer soru yaz. Soruları kesinlikle kopyalama: sayıları, isimleri, bağlamı ve şıkları değiştir; aynı bilgi ve beceriyi ölçsün, zorluğu benzer olsun. Şekil gerektiren sorularda şekli metinle tarif et. Türkçe yaz, matematiği LaTeX ile $...$ içinde yaz, her cevabı kendin doğrula, tek doğru şık olsun.
+ÇIKTI: Her soruyu AYRI BİR SATIRDA tek satırlık geçerli JSON olarak yaz; başka hiçbir metin, başlık ya da kod bloğu yazma. JSON içinde ters bölüleri \\\\ olarak kaçır.
+Biçim: {"kaynak":"sayfadaki soru numarası","konu":"...","soru":"...","secenekler":["...","...","...","...","..."],"dogru":"A","cozum":"3-5 kısa adım","taktik":"tek cümle"}
+Sayfada soru yoksa (kapak, açıklama sayfası) yalnızca şunu yaz: {"bos":true}`;
+    let bos=false;
+    const feed=txt=>{const lines=txt.split('\n');lines.pop();let k=0;for(const raw of lines){const l=raw.trim().replace(/,$/,'');if(!l.startsWith('{'))continue;if(k++<list.length+(bos?1:0))continue;try{const q=JSON.parse(l);if(q.bos){bos=true;continue}if(q.soru&&Array.isArray(q.secenekler)){q.konu=q.konu?(q.kaynak?q.kaynak+'. sorunun benzeri · ':'')+q.konu:'';list.push(q);addCard(list,list.length-1,'YKS','Çıkmış soru benzeri',kutu)}}catch(_){k--}}};
+    const txt=await gem({messages:[{role:'user',content:prompt}],images:[img],timeout:40000,onText:feed});
+    feed(txt+'\n');
+    if(!list.length)for(const q of scanObjects(txt)){if(q?.soru){list.push(q);addCard(list,list.length-1,'YKS','Çıkmış soru benzeri',kutu)}}
+    clearInterval(tik);
+    st.textContent=list.length?`${list.length} benzer soru hazır. Yanlış yaptıkların yanlış defterine düşer.`:(bos?'Bu sayfada soru bulunamadı (kapak ya da açıklama sayfası olabilir).':'Benzer soru üretilemedi, tekrar dener misin?');
+  }catch(err){clearInterval(tik);st.textContent=err?.message||'Benzer soru üretilemedi, tekrar dener misin?'}
+  btn.disabled=false;btn.textContent='✨ Yeniden benzer sorular';
+}
+let pdfDenendi=false;
+async function pdfGeriYukle(){if(pdfDenendi)return;pdfDenendi=true;try{const r=await IDB.get('kitapcik');if(r?.blob)pdfGoster(r.blob,r.ad||'kitapçık')}catch(_){}}
 setPM('hizli');
 
 /* tactics */
@@ -1246,7 +1346,12 @@ $('#wipe').addEventListener('click',()=>{
 });
 
 /* kurulabilir uygulama */
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{})}
+if('serviceWorker' in navigator){
+  const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;r.update?.()}).catch(()=>{});
+  // yeni sürüm yüklenince sayfayı bir kez kendiliğinden yenile
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtrl&&!reloaded){reloaded=true;location.reload()}});
+}
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let deferred=null;
