@@ -101,6 +101,7 @@ nav button[aria-selected=true]{background:var(--moon);color:#0b1a24;border-color
     <button role="tab" data-v="oda" aria-selected="false">Çalışma odası</button>
     <button role="tab" data-v="pratik" aria-selected="false">Soru üret</button>
     <button role="tab" data-v="taktik" aria-selected="false">Taktikler</button>
+    <button role="tab" data-v="notlar" aria-selected="false">Notlar</button>
     <button role="tab" data-v="plan" aria-selected="false">Çalışma planı</button>
     <button role="tab" data-v="cihaz" aria-selected="false">Cihazına ekle</button>
     <button role="tab" data-v="ayar" aria-selected="false">Ayarlar</button>
@@ -290,18 +291,43 @@ aside h3{font-size:17px;margin-bottom:8px}
 </style>
 <section class="view" id="v-pratik">
   <h2>Kendini dene</h2>
-  <p class="lead">Konunu seç, koç ÖSYM tarzında çoktan seçmeli sorular hazırlasın. Şıkkı işaretle, sonra çözümü ve taktiği gör. Çözdüğün sorular çalışma odasına sayılır.</p>
+  <div class="seg pm" role="group" aria-label="Soru kaynağı">
+    <button type="button" data-pm="hizli" aria-pressed="true">⚡ Anında</button>
+    <button type="button" data-pm="ai" aria-pressed="false">✨ Yapay zeka</button>
+    <button type="button" data-pm="cikmis" aria-pressed="false">📚 Çıkmış sorular</button>
+  </div>
+  <p class="lead" id="pm-lead"></p>
+  <div id="pm-soru">
   <form class="form" id="pf">
     <label>Sınav<select id="p-sinav"><option>TYT</option><option>AYT</option></select></label>
     <label>Ders<select id="p-ders"><option>Matematik</option><option>Geometri</option><option>Fizik</option><option>Kimya</option><option>Biyoloji</option></select></label>
-    <label>Konu (isteğe bağlı)<input id="p-konu" placeholder="Örn: Türev, Mol kavramı"></label>
-    <label>Zorluk<select id="p-zor"><option>Kolay</option><option selected>Orta</option><option>Zor</option></select></label>
-    <label>Soru sayısı<select id="p-n"><option>3</option><option selected>5</option><option>8</option></select></label>
+    <label class="ai-only">Konu (isteğe bağlı)<input id="p-konu" placeholder="Örn: Türev, Mol kavramı"></label>
+    <label class="ai-only">Zorluk<select id="p-zor"><option>Kolay</option><option selected>Orta</option><option>Zor</option></select></label>
+    <label>Soru sayısı<select id="p-n"><option>3</option><option selected>5</option><option>10</option><option>20</option></select></label>
     <button class="btn" id="p-go" type="submit">Soruları hazırla</button>
   </form>
   <div id="score"></div>
   <div class="qs" id="qs"></div>
   <div class="status" id="p-status"></div>
+  </div>
+  <div id="pm-cikmis" hidden>
+    <div class="box" style="margin-bottom:16px">
+      <h3>1. Kitapçığı aç</h3>
+      <p>ÖSYM, her yıl YKS'nin temel soru kitapçıklarını ve cevap anahtarlarını kendi sitesinde yayımlıyor. Soruları ÖSYM'nin izni olmadan çoğaltmak yasak olduğu için uygulamaya kopyalamıyoruz; resmi kitapçıktan çözüyorsun.</p>
+      <p><a href="https://www.osym.gov.tr/TR,34128/2026-yuksekogretim-kurumlari-sinavi-2026-yks-temel-soru-kitapciklari-ve-cevap-anahtarlari-yayimlandi-21062026.html" target="_blank" rel="noopener">2026-YKS soru kitapçıkları ve cevap anahtarları (ÖSYM) ↗</a></p>
+      <p class="note">Önceki yıllar için osym.gov.tr adresinde "YKS temel soru kitapçıkları" diye arat. Takıldığın sorunun fotoğrafını Ophelia'ya atabilirsin.</p>
+    </div>
+    <div class="box">
+      <h3>2. Optik formu doldur</h3>
+      <div class="form" style="border:0;padding:0;background:none">
+        <label>Yıl<input id="o-yil" type="number" min="2018" max="2030" value="2026"></label>
+        <label>Test<select id="o-test"></select></label>
+        <button class="btn" id="o-go" type="button">Başlat</button>
+      </div>
+      <div id="optik"></div>
+    </div>
+    <div class="box" style="margin-top:16px"><h3>Geçmiş denemelerin</h3><div id="o-gecmis" class="note">Henüz kayıt yok.</div></div>
+  </div>
 </section>
 
 <style>
@@ -319,6 +345,69 @@ aside h3{font-size:17px;margin-bottom:8px}
 .tk ul{margin:0;padding-inline-start:20px}.tk li{margin:6px 0}
 .tk button{margin-top:10px;min-height:40px;border:1.5px solid var(--line);background:transparent;border-radius:10px;padding:4px 12px;font-size:14px;color:var(--blue)}
 </style>
+<style>
+.ntop{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.ntop input{flex:1 1 220px}
+.nf{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.nf button{flex:none;min-height:38px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:4px 14px;font-size:14px}
+.nf button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);font-weight:700}
+#nform{display:none;gap:10px;background:var(--card);border:1.5px solid var(--gold);border-radius:18px;padding:14px;margin-bottom:14px}
+#nform.on{display:grid}
+#nform textarea{min-height:140px;resize:vertical}
+.nl{display:grid;gap:12px}
+.nc{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px}
+.nc.y{border-inline-start:5px solid var(--red)}
+.nc.o{border-inline-start:5px solid var(--blue)}
+.nc header{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;min-height:0;color:var(--ink)}
+.nc h4{margin:0;font-size:17px;flex:1 1 auto}
+.nc .tg{font-size:12px;color:var(--gold);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.nc .dt{font-size:12px;color:var(--mut)}
+.nc .bd p{margin:6px 0}
+.nc .act{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.nc .act button{min-height:36px;border:1.5px solid var(--line);background:transparent;border-radius:10px;padding:2px 10px;font-size:13px}
+.nc .opts button{min-height:40px}
+.mdt{border-collapse:collapse;margin:8px 0;font-size:14px}
+.mdt th,.mdt td{border:1px solid var(--line);padding:6px 10px;text-align:start}
+.mdt th{color:var(--gold)}
+blockquote{margin:8px 0;padding:6px 12px;border-inline-start:3px solid var(--gold);font-style:italic;color:var(--mut)}
+#optik{margin-top:12px}
+.og{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 18px}
+.or{display:flex;align-items:center;gap:4px}
+.or .no{width:2.2em;text-align:end;color:var(--mut);font-variant-numeric:tabular-nums;font-size:14px}
+.or button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:transparent;font-size:13px;font-weight:600;padding:0}
+.or button[aria-pressed=true]{background:var(--gold);color:#1a1606;border-color:var(--gold)}
+.or.ok .no{color:#5fd39a}.or.no2 .no{color:var(--red)}
+.or .ky{font-size:12px;color:var(--mut);width:1.4em}
+.osum{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.osum div{background:var(--grid);border-radius:12px;padding:8px 14px;text-align:center}
+.osum b{display:block;font-size:24px;color:var(--gold)}
+.otm{font-variant-numeric:tabular-nums;color:var(--gold);font-weight:700}
+</style>
+<section class="view" id="v-notlar">
+  <h2>Notlarım</h2>
+  <p class="lead">Ders notların, Ophelia'dan kaydettiğin cevaplar ve yanlış defterin. Hepsi bu cihazda saklanır; ara sıra yedek indir.</p>
+  <div class="ntop">
+    <input id="nara" type="search" placeholder="Notlarda ara…" aria-label="Notlarda ara">
+    <button class="btn" id="nyeni" type="button">+ Yeni not</button>
+  </div>
+  <div class="nf" id="nfil"></div>
+  <form id="nform">
+    <div class="form" style="border:0;padding:0;background:none;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+      <label>Ders<select id="nders"></select></label>
+      <label style="grid-column:span 2">Başlık<input id="nbas" placeholder="Örn: Türev kuralları"></label>
+    </div>
+    <label>Not<textarea id="nmet" placeholder="Yaz… Formül için $x^2$ gibi dolar işaretleri, madde için satır başına - kullanabilirsin."></textarea></label>
+    <div class="row" style="justify-content:start"><button class="btn" type="submit">Kaydet</button><button class="btn ghost" type="button" id="niptal">Vazgeç</button></div>
+  </form>
+  <div class="nl" id="nlist"></div>
+  <div class="row" style="justify-content:start;margin-top:18px">
+    <button class="btn ghost" id="nexp" type="button">⬇ Yedek indir</button>
+    <button class="btn ghost" id="nimpb" type="button">⬆ Yedek yükle</button>
+    <input type="file" id="nimp" accept="application/json,.json" hidden>
+  </div>
+  <p class="note" id="nmsg"></p>
+</section>
+
 <section class="view" id="v-taktik">
   <h2>Sınavı tanı, süreyi yönet</h2>
   <p class="lead">2026 YKS kılavuzundaki yapı. Net hesabında 4 yanlış 1 doğruyu götürür.</p>
@@ -492,8 +581,9 @@ aside h3{font-size:17px;margin-bottom:8px}
 }
 @keyframes su{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 </style>
-<nav id="tabbar" aria-label="Bölümler"><button type="button" data-v="sohbet" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Ophelia</span></button><button type="button" data-v="oda" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/></svg><span>Oda</span></button><button type="button" data-v="pratik" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg><span>Soru</span></button><button type="button" data-v="plan" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Plan</span></button><button type="button" data-v="more" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Daha</span></button></nav>
+<nav id="tabbar" aria-label="Bölümler"><button type="button" data-v="sohbet" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Ophelia</span></button><button type="button" data-v="oda" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/></svg><span>Oda</span></button><button type="button" data-v="pratik" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg><span>Soru</span></button><button type="button" data-v="notlar" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg><span>Notlar</span></button><button type="button" data-v="more" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Daha</span></button></nav>
 <div id="sheet" aria-hidden="true"><div class="bd"></div><div class="pn" role="menu">
+  <button type="button" data-go="plan">🗓️ Çalışma planı</button>
   <button type="button" data-go="taktik">💡 Taktikler</button>
   <button type="button" data-go="cihaz">📲 Cihazına ekle</button>
   <button type="button" data-go="ayar">⚙️ Ayarlar</button>
@@ -504,6 +594,7 @@ aside h3{font-size:17px;margin-bottom:8px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="soru-bankasi.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -514,9 +605,15 @@ function md(src){
   let s=String(src).replace(/\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^$\n]+?\$/g,m=>{math.push(m);return '\u0000'+(math.length-1)+'\u0000'});
   s=esc(s);
   let out='',list=null;
-  const close=()=>{if(list){out+='</'+list+'>';list=null}};
+  const close=()=>{if(list){out+=list==='table'?'</tbody></table></div>':'</'+list+'>';list=null}};
   for(const l of s.split('\n')){
     let m;
+    if(/^\s*\|.*\|\s*$/.test(l)){
+      const cells=l.trim().slice(1,-1).split('|').map(c=>c.trim());
+      if(cells.every(c=>/^:?-{2,}:?$/.test(c)))continue;
+      if(list!=='table'){close();out+='<div class="scroll"><table class="mdt"><thead><tr>'+cells.map(c=>'<th>'+inl(c)+'</th>').join('')+'</tr></thead><tbody>';list='table';continue}
+      out+='<tr>'+cells.map(c=>'<td>'+inl(c)+'</td>').join('')+'</tr>';continue}
+    if((m=l.match(/^\s*&gt;\s?(.*)/))){close();out+='<blockquote>'+inl(m[1])+'</blockquote>';continue}
     if((m=l.match(/^\s*#{1,4}\s+(.*)/))){close();out+='<h4>'+inl(m[1])+'</h4>'}
     else if((m=l.match(/^\s*[-*•]\s+(.*)/))){if(list!=='ul'){close();out+='<ul>';list='ul'}out+='<li>'+inl(m[1])+'</li>'}
     else if((m=l.match(/^\s*(\d+)[.)]\s+(.*)/))){if(list!=='ol'){close();out+='<ol start="'+m[1]+'">';list='ol'}out+='<li>'+inl(m[2])+'</li>'}
@@ -576,13 +673,15 @@ async function gem(opts){
   if(lastErr?.code==='busy')throw new AIErr('busy','Google\'ın yapay zeka sunucuları şu an çok yoğun. Bir dakika sonra tekrar dene.');
   throw lastErr;
 }
-async function gemOnce({system,messages,images=[],json=false,onText,timeout=45000,maxTokens},model){
+async function gemOnce(o,model){
+  const {system,messages,images=[],json=false,onText,timeout=45000,maxTokens,noThink}=o;
   if(!ready())throw new AIErr('nokey',"Önce Ayarlar sekmesinden ücretsiz Gemini anahtarını gir.");
   const contents=messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}));
   if(images.length){const last=contents[contents.length-1];for(const im of images)last.parts.unshift({inline_data:{mime_type:im.type||'image/jpeg',data:await b64(im)}})}
   const body={contents,generationConfig:{temperature:json?0.6:0.4}};
   if(system)body.systemInstruction={parts:[{text:system}]};
   if(json)body.generationConfig.responseMimeType='application/json';
+  if(!noThink&&!/^gemini-[12]\./.test(model))body.generationConfig.thinkingConfig={thinkingLevel:'LOW'};
   const stream=!!onText&&!json;
   const path='/v1beta/models/'+encodeURIComponent(model)+(stream?':streamGenerateContent?alt=sse':':generateContent');
   const base=CFG.proxy?CFG.proxy.replace(/\/$/,''):'https://generativelanguage.googleapis.com';
@@ -601,6 +700,7 @@ async function gemOnce({system,messages,images=[],json=false,onText,timeout=4500
     clearTimeout(tmr);
     let msg='';try{msg=(await res.json())?.error?.message||''}catch(e){}
     if(CFG.proxy&&msg&&/izinli|ALLOWED_ORIGIN|GEMINI_KEY|Sunucu|POST|yol/.test(msg))throw new AIErr('proxy','Sunucu: '+msg);
+    if(res.status===400&&!noThink&&/thinking/i.test(msg))return gemOnce({...o,noThink:true},model);
     if(res.status===503||res.status===500||/high demand|overloaded|unavailable/i.test(msg))throw new AIErr('busy','yoğun');
     if(res.status===429)throw new AIErr('quota',"Ücretsiz kota şimdilik doldu. Biraz bekle ya da Ayarlar'dan Flash-Lite modelini seç.");
     if((res.status===400&&/api key/i.test(msg))||res.status===401)throw new AIErr('key',"API anahtarı geçersiz görünüyor. Ayarlar'dan kontrol et.");
@@ -726,9 +826,9 @@ const qHTML=(t,w)=>'“'+esc(t)+'”<b>— '+esc(w)+'</b>';
 }
 
 /* tabs */
-const VIEWS=['sohbet','oda','pratik','taktik','plan','cihaz','ayar'];
-const MORE=['taktik','cihaz','ayar'];
-const show=v=>{document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('#tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v||(b.dataset.v==='more'&&MORE.includes(v))));if(v==='oda')drawStats()};
+const VIEWS=['sohbet','oda','pratik','notlar','taktik','plan','cihaz','ayar'];
+const MORE=['taktik','plan','cihaz','ayar'];
+const show=v=>{document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('#tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v||(b.dataset.v==='more'&&MORE.includes(v))));if(v==='oda')drawStats();if(v==='notlar')notCiz()};
 const mobile=()=>matchMedia('(max-width:760px)').matches;
 const nearEnd=()=>innerHeight+scrollY>=document.documentElement.scrollHeight-260;
 function toEnd(force){log.scrollTop=log.scrollHeight;if(mobile()&&(force||nearEnd()))scrollTo({top:document.documentElement.scrollHeight,behavior:force?'smooth':'auto'})}
@@ -818,8 +918,9 @@ function bubble(m){
   }else{
     d.innerHTML=md(m.text);tex(d);
     const a=document.createElement('div');a.className='act';
-    a.innerHTML='<button data-a="copy" type="button">Kopyala</button><button data-a="more" type="button">Daha basit anlat</button><button data-a="sim" type="button">Benzer soru ver</button>';
+    a.innerHTML='<button data-a="note" type="button">📝 Notlara kaydet</button><button data-a="copy" type="button">Kopyala</button><button data-a="more" type="button">Daha basit anlat</button><button data-a="sim" type="button">Benzer soru ver</button>';
     a.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.a==='note'){const prev=hist[hist.indexOf(m)-1];notEkle({tur:'o',ders:$('#ders').value!=='Ders seçilmedi'?$('#ders').value:'Diğer',baslik:(prev?.text||'Ophelia\'nın cevabı').slice(0,70),metin:m.text});b.textContent='✓ Notlara kaydedildi';b.disabled=true}
       if(b.dataset.a==='copy'){navigator.clipboard?.writeText(m.text).then(()=>{b.textContent='Kopyalandı'},()=>{b.textContent='Kopyalanamadı'})}
       if(b.dataset.a==='more')ask('Bunu daha basit, adım adım ve bir benzetmeyle anlatır mısın?');
       if(b.dataset.a==='sim')ask('Bana bu konudan benzer bir soru ver, cevabını söyleme; ben çözüp sana yazacağım.');
@@ -838,7 +939,20 @@ renderLog();
 
 const QUICK=['TYT problemlerinde hızlanmak için taktikler ver','Türev konusunu sıfırdan anlat','Mol kavramını örnekle anlat','Geometride yardımcı çizgi nasıl çizilir?','Fizikte grafik sorularını nasıl okurum?','Deneme sonrası yanlışlarımı nasıl analiz etmeliyim?','Bana 3 tane TYT matematik sorusu sor','Motivasyonum düştü, ne yapmalıyım?'];
 $('#quick').innerHTML=QUICK.map(q=>`<button type="button">${esc(q)}</button>`).join('');
-$('#quick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent)});
+$('#quick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.textContent;
+  const H=window.OPHEL_HAZIR||{};
+  if(t==='Bana 3 tane TYT matematik sorusu sor'&&window.OPHEL_BANK){
+    const qs=OPHEL_BANK.uret('TYT','Matematik',3);
+    const txt='İşte sana 3 TYT matematik sorusu. Çöz, cevaplarını "1-C, 2-A, 3-E" gibi yaz; kontrol edip yanlışlarını anlatayım.\n\n'+qs.map((q,i)=>`### ${i+1}. soru · ${q.konu}\n${q.soru}\n\n${q.secenekler.map((o,j)=>'ABCDE'[j]+') '+o).join('   ')}`).join('\n\n');
+    const ctx='[Gizli cevap anahtarı, öğrenciye söyleme ama cevabını kontrol ederken kullan: '+qs.map((q,i)=>`${i+1}-${q.dogru}`).join(', ')+'. Çözümler: '+qs.map((q,i)=>`${i+1}) ${q.cozum.replace(/\n/g,' ')}`).join(' | ')+']';
+    instant(t,txt,ctx);return}
+  if(H[t]){instant(t,H[t]);return}
+  ask(t)});
+function instant(q,a,ctx){
+  show('sohbet');log.querySelector('.empty')?.remove();
+  const um={role:'user',text:q},am={role:'assistant',text:a,ctx};
+  hist.push(um,am);log.appendChild(bubble(um));log.appendChild(bubble(am));save();toEnd(true);
+}
 
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
 
@@ -885,7 +999,7 @@ async function ask(preset){
   img=null;$('#prev').style.display='none';
   const ad=document.createElement('div');ad.className='msg a';ad.innerHTML='<span class="typing">Ophelia düşünüyor…</span>';log.appendChild(ad);toEnd(true);
   busy=true;$('#send').disabled=true;
-  const past=hist.slice(-13,-1).map(m=>({role:m.role,content:(m.hadImg?'[Öğrenci bir soru fotoğrafı gönderdi] ':'')+(m.text||'')}));
+  const past=hist.slice(-13,-1).map(m=>({role:m.role,content:(m.hadImg?'[Öğrenci bir soru fotoğrafı gönderdi] ':'')+(m.text||'')+(m.ctx?'\n'+m.ctx:'')}));
   while(past.length&&past[0].role!=='user')past.shift();
   const cur=(ders!=='Ders seçilmedi'?'Ders: '+ders+'\n':'')+(um.hadImg?'Öğrenci soru fotoğrafını ekledi (ekteki görsel).\n':(lastImg?'Konuşmadaki son soru fotoğrafı ekte, gerekirse ona bak.\n':''))+'Öğrencinin mesajı: '+um.text;
   try{
@@ -903,8 +1017,20 @@ async function ask(preset){
 
 /* practice */
 let score={d:0,y:0};
+let pmode='hizli';
+const PM_LEAD={hizli:'Sorular anında, bu cihazda üretilir; sayılar her seferinde değişir ve cevaplar formülle hesaplandığı için her zaman doğrudur. Yanlış yaptıkların Notlar → Yanlış defteri\'ne düşer.',ai:'Ophelia konuna özel, ÖSYM tarzında yeni sorular yazar. Daha çeşitlidir ama birkaç saniye sürer.',cikmis:'Resmi ÖSYM kitapçığından çöz, cevaplarını optik forma işaretle; netini ve yanlışlarını anında gör.'};
+function setPM(m){pmode=m;document.querySelectorAll('.pm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pm===m));$('#pm-lead').textContent=PM_LEAD[m];$('#pm-soru').hidden=m==='cikmis';$('#pm-cikmis').hidden=m!=='cikmis';document.querySelectorAll('.ai-only').forEach(x=>x.style.display=m==='ai'?'':'none');$('#p-go').textContent=m==='ai'?'Ophelia soruları yazsın':'Soruları getir';if(m==='cikmis')oGecmis()}
+document.querySelectorAll('.pm button').forEach(b=>b.addEventListener('click',()=>setPM(b.dataset.pm)));
 $('#pf').addEventListener('submit',async e=>{
   e.preventDefault();
+  if(pmode==='hizli'&&window.OPHEL_BANK){
+    const s=$('#p-sinav').value,d=$('#p-ders').value,n=+$('#p-n').value;
+    $('#qs').innerHTML='';$('#score').textContent='';score={d:0,y:0};
+    const list=OPHEL_BANK.uret(s,d,n);list.forEach((q,i)=>addCard(list,i,s,d));
+    $('#p-status').textContent=`${n} soru hazır. Yanlış yaptıkların Notlar → Yanlış defteri'ne kaydedilir.`;
+    $('#qs').firstElementChild?.scrollIntoView({behavior:'smooth',block:'start'});
+    return;
+  }
   if(!ready()){needKey();return}
   const s=$('#p-sinav').value,d=$('#p-ders').value,k=$('#p-konu').value.trim(),z=$('#p-zor').value,n=+$('#p-n').value;
   $('#p-go').disabled=true;$('#qs').innerHTML='';$('#score').textContent='';score={d:0,y:0};
@@ -955,13 +1081,102 @@ $('#qs').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const c=b.closest('.qc');const q=c._q;const [s,d]=c._sd;const ok=String(q.dogru||'').trim().charAt(0).toUpperCase();
   if(b.dataset.l){if(c.dataset.done)return;c.dataset.done=1;
     c.querySelectorAll('.opts button').forEach(x=>{if(x.dataset.l===ok)x.classList.add('ok')});
-    if(b.dataset.l===ok)score.d++;else{b.classList.add('no');score.y++}
+    if(b.dataset.l===ok)score.d++;else{b.classList.add('no');score.y++;notEkle({tur:'y',ders:d,baslik:`${s} ${d}${q.konu?' · '+q.konu:''}`,metin:'',q:{...q,secim:b.dataset.l}})}
     c.querySelector('.sol').classList.add('on');addQ(1);
     const net=score.d-score.y/4;$('#score').textContent=`${score.d} doğru · ${score.y} yanlış · ${net.toLocaleString('tr-TR',{maximumFractionDigits:2})} net`;
   }
   if(b.dataset.a==='show')c.querySelector('.sol').classList.toggle('on');
   if(b.dataset.a==='koc'){const t=`${s} ${d} sorusu:\n${q.soru}\nŞıklar: ${(q.secenekler||[]).map((o,j)=>L5[j]+') '+o).join('  ')}\nBu soruyu bana daha ayrıntılı anlatır mısın?`;$('#q').value=t;show('sohbet');$('#q').focus()}
 });
+
+/* notlar */
+const DERSLER=['Matematik','Geometri','Fizik','Kimya','Biyoloji','Türkçe','Tarih','Coğrafya','Felsefe','Diğer'];
+let NOT=[];try{NOT=JSON.parse(localStorage.getItem('oph-notes')||'[]')}catch(e){NOT=[]}
+const notKaydet=()=>{try{localStorage.setItem('oph-notes',JSON.stringify(NOT))}catch(e){$('#nmsg').textContent='Not kaydedilemedi: cihazda yer kalmamış olabilir.'}};
+let nfil='Tümü',nedit=null,ndel=null;
+$('#nders').innerHTML=DERSLER.map(x=>`<option>${x}</option>`).join('');
+function notEkle(n){NOT.unshift({id:Date.now()+Math.random().toString(36).slice(2,6),tarih:Date.now(),...n});notKaydet();if($('#v-notlar').classList.contains('on'))notCiz()}
+function notCiz(){
+  const fs=['Tümü','📕 Yanlış defteri','💬 Ophelia',...DERSLER.filter(d=>NOT.some(n=>n.ders===d))];
+  if(!fs.includes(nfil))nfil='Tümü';
+  $('#nfil').innerHTML=fs.map(f=>`<button type="button" aria-pressed="${f===nfil}">${esc(f)}${f==='📕 Yanlış defteri'?' ('+NOT.filter(n=>n.tur==='y').length+')':''}</button>`).join('');
+  const qq=$('#nara').value.trim().toLocaleLowerCase('tr');
+  const L=NOT.filter(n=>(nfil==='Tümü'||(nfil==='📕 Yanlış defteri'&&n.tur==='y')||(nfil==='💬 Ophelia'&&n.tur==='o')||n.ders===nfil)&&(!qq||(n.baslik+' '+n.metin+' '+(n.q?.soru||'')).toLocaleLowerCase('tr').includes(qq)));
+  const box=$('#nlist');box.innerHTML='';
+  if(!L.length){box.innerHTML='<p class="note">'+(NOT.length?'Bu filtrede not yok.':'Henüz notun yok. "+ Yeni not" ile başla, Ophelia\'nın cevaplarındaki "📝 Notlara kaydet" düğmesini kullan ya da Soru üret\'te soru çöz.')+'</p>';return}
+  for(const n of L){
+    const c=document.createElement('article');c.className='nc'+(n.tur==='y'?' y':n.tur==='o'?' o':'');c.dataset.id=n.id;
+    const tarih=new Date(n.tarih).toLocaleDateString('tr-TR',{day:'numeric',month:'short'});
+    let body='';
+    if(n.tur==='y'&&n.q){const q=n.q;body=`<div class="qt">${md(q.soru)}</div><div class="opts">${q.secenekler.map((o,j)=>`<button type="button" data-l="${L5[j]}"><b>${L5[j]})</b> ${md(o).replace(/^<p>|<\/p>$/g,'')}</button>`).join('')}</div><div class="sol"><b>Doğru cevap: ${esc(q.dogru)}</b> · senin cevabın: ${esc(q.secim||'-')}${md(q.cozum||'')}${q.taktik?'<p><b>Taktik:</b> '+esc(q.taktik)+'</p>':''}</div>`}
+    else if(n.tur==='y'&&n.optik){body=`<p>${esc(n.optik)}</p>`}
+    else body=md(n.metin||'');
+    c.innerHTML=`<header><h4></h4><span class="tg"></span><span class="dt">${tarih}</span></header><div class="bd">${body}</div><div class="act">${n.tur==='y'&&n.q?'<button type="button" data-n="cevap">Cevabı göster</button><button type="button" data-n="sor">Ophelia\'ya sor</button>':''}${n.tur!=='y'?'<button type="button" data-n="duz">Düzenle</button>':''}<button type="button" data-n="sil">${ndel===n.id?'Emin misin? Sil':'Sil'}</button></div>`;
+    c.querySelector('h4').textContent=n.baslik||'(başlıksız)';c.querySelector('.tg').textContent=n.tur==='y'?'Yanlış · '+n.ders:n.ders;
+    box.appendChild(c);
+  }
+  tex(box);
+}
+$('#nfil').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;nfil=b.textContent.replace(/ \(\d+\)$/,'');notCiz()});
+$('#nara').addEventListener('input',notCiz);
+$('#nyeni').addEventListener('click',()=>{nedit=null;$('#nform').classList.add('on');$('#nbas').value='';$('#nmet').value='';$('#nders').value=nfil&&DERSLER.includes(nfil)?nfil:'Matematik';$('#nbas').focus()});
+$('#niptal').addEventListener('click',()=>{$('#nform').classList.remove('on');nedit=null});
+$('#nform').addEventListener('submit',e=>{e.preventDefault();const baslik=$('#nbas').value.trim(),metin=$('#nmet').value.trim(),ders=$('#nders').value;if(!baslik&&!metin)return;
+  if(nedit){const n=NOT.find(x=>x.id===nedit);if(n)Object.assign(n,{baslik,metin,ders});notKaydet()}else notEkle({tur:'n',ders,baslik,metin});
+  $('#nform').classList.remove('on');nedit=null;notCiz()});
+$('#nlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.closest('.nc');const n=NOT.find(x=>x.id===c.dataset.id);if(!n)return;
+  if(b.dataset.l&&n.q){if(c.dataset.done)return;c.dataset.done=1;const ok=n.q.dogru;c.querySelectorAll('.opts button').forEach(x=>{if(x.dataset.l===ok)x.classList.add('ok')});if(b.dataset.l!==ok)b.classList.add('no');else{b.textContent+=' ✓ Bu sefer doğru!'}c.querySelector('.sol').classList.add('on');return}
+  const a=b.dataset.n;
+  if(a==='cevap')c.querySelector('.sol').classList.toggle('on');
+  if(a==='sor'){$('#q').value=`Bu soruyu yanlış yapmıştım (benim cevabım ${n.q.secim}, doğrusu ${n.q.dogru}). Neden yanlış yaptığımı ve doğru çözümü anlatır mısın?\n${n.q.soru}\nŞıklar: ${n.q.secenekler.map((o,j)=>L5[j]+') '+o).join('  ')}`;show('sohbet');$('#q').focus()}
+  if(a==='duz'){nedit=n.id;$('#nform').classList.add('on');$('#nders').value=DERSLER.includes(n.ders)?n.ders:'Diğer';$('#nbas').value=n.baslik||'';$('#nmet').value=n.metin||'';$('#nform').scrollIntoView({behavior:'smooth'})}
+  if(a==='sil'){if(ndel!==n.id){ndel=n.id;notCiz();return}NOT=NOT.filter(x=>x.id!==n.id);ndel=null;notKaydet();notCiz()}
+});
+$('#nexp').addEventListener('click',()=>{
+  const data={uygulama:'ophel.ai',surum:1,tarih:new Date().toISOString(),notlar:NOT,denemeler:JSON.parse(LS('oph-optik')||'[]')};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download=`ophel-ai-notlar-${dkey()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  $('#nmsg').textContent='Yedek indirildi. Başka bir cihazda "Yedek yükle" ile geri alabilirsin.';
+});
+$('#nimpb').addEventListener('click',()=>$('#nimp').click());
+$('#nimp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());const gel=Array.isArray(d.notlar)?d.notlar:[];const var0=new Set(NOT.map(n=>n.id));let k=0;for(const n of gel){if(n&&n.id&&!var0.has(n.id)){NOT.push(n);k++}}NOT.sort((a,b)=>b.tarih-a.tarih);notKaydet();
+    if(Array.isArray(d.denemeler)){const eski=JSON.parse(LS('oph-optik')||'[]');const ids=new Set(eski.map(x=>x.id));LS('oph-optik',JSON.stringify([...eski,...d.denemeler.filter(x=>x&&!ids.has(x.id))]))}
+    $('#nmsg').textContent=`${k} not eklendi.`;notCiz()}catch(err){$('#nmsg').textContent='Bu dosya okunamadı; ophel.ai yedek dosyası olduğundan emin ol.'}});
+
+/* çıkmış sorular: optik form */
+const TESTLER=[['TYT Türkçe',40],['TYT Sosyal Bilimler',20],['TYT Temel Matematik',40],['TYT Fen Bilimleri',20],['AYT Matematik',40],['AYT Fen Bilimleri',40],['AYT Edebiyat-Sosyal Bilimler 1',40],['AYT Sosyal Bilimler 2',40]];
+$('#o-test').innerHTML=TESTLER.map((t,i)=>`<option value="${i}">${t[0]} (${t[1]} soru)</option>`).join('');
+let OPT=null,otm=null;
+$('#o-go').addEventListener('click',()=>{
+  const [ad,n]=TESTLER[+$('#o-test').value];OPT={ad,n,yil:$('#o-yil').value,cev:Array(n).fill(''),bas:Date.now()};
+  const rows=Array.from({length:n},(_,i)=>`<div class="or" data-i="${i}"><span class="no">${i+1}</span>${'ABCDE'.split('').map(h=>`<button type="button" aria-pressed="false" aria-label="${i+1}. soru ${h}">${h}</button>`).join('')}<span class="ky"></span></div>`).join('');
+  $('#optik').innerHTML=`<p>Süre: <span class="otm" id="otm">00:00</span> · Kitapçıktan çöz, cevabını işaretle (aynı şıkka tekrar basmak siler).</p><div class="og" id="og">${rows}</div>
+  <div class="form" style="border:0;padding:0;background:none;margin-top:14px"><label style="grid-column:1/-1">Cevap anahtarı (kitapçığın sonundan, ${n} harf; örn. ABCDA…)<input id="o-key" autocomplete="off" spellcheck="false" placeholder="${'ABCDE'.repeat(8).slice(0,n)}" style="text-transform:uppercase;letter-spacing:.12em"></label>
+  <button class="btn" id="o-chk" type="button">Kontrol et</button></div><div id="o-res"></div>`;
+  clearInterval(otm);otm=setInterval(()=>{const t=Math.floor((Date.now()-OPT.bas)/1000);const el=$('#otm');if(el)el.textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')},1000);
+});
+$('#optik').addEventListener('click',e=>{
+  const b=e.target.closest('.or button');
+  if(b){const r=b.closest('.or'),i=+r.dataset.i,h=b.textContent;OPT.cev[i]=OPT.cev[i]===h?'':h;r.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.textContent===OPT.cev[i]));return}
+  if(e.target.id==='o-chk'){
+    const key=$('#o-key').value.toUpperCase().replace(/[^A-E]/g,'');
+    if(key.length!==OPT.n){$('#o-res').innerHTML=`<p class="note">Cevap anahtarı ${OPT.n} harf olmalı; şu an ${key.length} harf var.</p>`;return}
+    clearInterval(otm);
+    let D=0,Y=0,Bs=0;const yan=[];
+    document.querySelectorAll('#og .or').forEach((r,i)=>{const c=OPT.cev[i],k=key[i];r.querySelector('.ky').textContent=k;r.classList.remove('ok','no2');if(!c)Bs++;else if(c===k){D++;r.classList.add('ok')}else{Y++;r.classList.add('no2');yan.push(i)}});
+    const net=D-Y/4,sure=Math.round((Date.now()-OPT.bas)/60000);
+    $('#o-res').innerHTML=`<div class="osum"><div><b>${D}</b>doğru</div><div><b>${Y}</b>yanlış</div><div><b>${Bs}</b>boş</div><div><b>${net.toLocaleString('tr-TR',{maximumFractionDigits:2})}</b>net</div><div><b>${sure}</b>dakika</div></div>${yan.length||Bs?`<button class="btn" id="o-def" type="button">Yanlış ve boşları deftere ekle (${yan.length+Bs})</button>`:'<p>Hepsi doğru, tebrikler! 🎉</p>'}`;
+    const kayit={id:Date.now().toString(36),tarih:Date.now(),ad:OPT.ad,yil:OPT.yil,D,Y,B:Bs,net,sure};
+    const G=JSON.parse(LS('oph-optik')||'[]');G.unshift(kayit);LS('oph-optik',JSON.stringify(G.slice(0,100)));
+    addQ(D+Y);OPT.key=key;oGecmis();return}
+  if(e.target.id==='o-def'){
+    let k=0;OPT.cev.forEach((c,i)=>{if(c!==OPT.key[i]){k++;notEkle({tur:'y',ders:OPT.ad.replace(/^(TYT|AYT) /,'').split(' ')[0],baslik:`${OPT.yil} ${OPT.ad} · ${i+1}. soru`,metin:'',optik:`Senin cevabın: ${c||'boş'} · doğru cevap: ${OPT.key[i]}. Kitapçıkta bu soruya tekrar bak; takılırsan fotoğrafını Ophelia'ya at.`})}});
+    e.target.textContent=`✓ ${k} soru yanlış defterine eklendi`;e.target.disabled=true}
+});
+function oGecmis(){const G=JSON.parse(LS('oph-optik')||'[]');const el=$('#o-gecmis');if(!G.length){el.textContent='Henüz kayıt yok.';return}
+  el.innerHTML='<div class="scroll"><table class="mdt"><thead><tr><th>Tarih</th><th>Test</th><th>D</th><th>Y</th><th>B</th><th>Net</th></tr></thead><tbody>'+G.slice(0,20).map(g=>`<tr><td>${new Date(g.tarih).toLocaleDateString('tr-TR')}</td><td>${esc(g.yil+' '+g.ad)}</td><td>${g.D}</td><td>${g.Y}</td><td>${g.B}</td><td><b>${(+g.net).toLocaleString('tr-TR',{maximumFractionDigits:2})}</b></td></tr>`).join('')+'</tbody></table></div>'}
+setPM('hizli');
 
 /* tactics */
 const TK=[

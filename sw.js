@@ -1,10 +1,11 @@
 // ophel.ai service worker: uygulamanın kendisini önbelleğe alır, böylece
 // internet yokken de açılır (koç cevapları için internet gerekir).
-const VERSION = 'ophel-v10';
+const VERSION = 'ophel-v11';
 const SHELL = [
   './',
   './index.html',
   './config.js',
+  './soru-bankasi.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
