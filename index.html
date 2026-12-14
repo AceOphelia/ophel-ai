@@ -488,14 +488,34 @@ const ready=()=>!!(CFG.proxy||getKey());
 const b64=blob=>new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.onerror=j;f.readAsDataURL(blob)});
 class AIErr extends Error{constructor(code,msg){super(msg);this.code=code}}
 const blockMsg=d=>d?.promptFeedback?.blockReason?'Bu istek güvenlik filtresine takıldı, farklı yazmayı dene.':'Boş yanıt geldi, tekrar dene.';
-async function gem({system,messages,images=[],json=false,onText}){
+const FALLBACK=['gemini-flash-latest','gemini-3.5-flash-lite','gemini-3.5-flash','gemini-3.1-flash-lite'];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function gem(opts){
+  const first=getModel();
+  const models=[first,...FALLBACK.filter(m=>m!==first)];
+  let lastErr;
+  for(const m of models){
+    for(let t=0;t<2;t++){
+      try{return await gemOnce(opts,m)}
+      catch(e){
+        lastErr=e;
+        if(e.code==='busy'){if(t===0){opts.onWait?.();await sleep(2500);continue}break}
+        if(e.code==='quota'||e.code==='model')break;
+        throw e;
+      }
+    }
+  }
+  if(lastErr?.code==='busy')throw new AIErr('busy','Google\'ın yapay zeka sunucuları şu an çok yoğun. Bir dakika sonra tekrar dene.');
+  throw lastErr;
+}
+async function gemOnce({system,messages,images=[],json=false,onText},model){
   if(!ready())throw new AIErr('nokey',"Önce Ayarlar sekmesinden ücretsiz Gemini anahtarını gir.");
   const contents=messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}));
   if(images.length){const last=contents[contents.length-1];for(const im of images)last.parts.unshift({inline_data:{mime_type:im.type||'image/jpeg',data:await b64(im)}})}
   const body={contents,generationConfig:{temperature:json?0.6:0.4}};
   if(system)body.systemInstruction={parts:[{text:system}]};
   if(json)body.generationConfig.responseMimeType='application/json';
-  const model=getModel(),stream=!!onText&&!json;
+  const stream=!!onText&&!json;
   const path='/v1beta/models/'+encodeURIComponent(model)+(stream?':streamGenerateContent?alt=sse':':generateContent');
   const base=CFG.proxy?CFG.proxy.replace(/\/$/,''):'https://generativelanguage.googleapis.com';
   const headers={'Content-Type':'application/json'};
@@ -508,6 +528,7 @@ async function gem({system,messages,images=[],json=false,onText}){
   if(!res.ok){
     let msg='';try{msg=(await res.json())?.error?.message||''}catch(e){}
     if(CFG.proxy&&msg&&/izinli|ALLOWED_ORIGIN|GEMINI_KEY|Sunucu|POST|yol/.test(msg))throw new AIErr('proxy','Sunucu: '+msg);
+    if(res.status===503||res.status===500||/high demand|overloaded|unavailable/i.test(msg))throw new AIErr('busy','yoğun');
     if(res.status===429)throw new AIErr('quota',"Ücretsiz kota şimdilik doldu. Biraz bekle ya da Ayarlar'dan Flash-Lite modelini seç.");
     if((res.status===400&&/api key/i.test(msg))||res.status===401)throw new AIErr('key',"API anahtarı geçersiz görünüyor. Ayarlar'dan kontrol et.");
     if(res.status===403)throw new AIErr('key',"Bu anahtarın Gemini API izni yok. Ayarlar'dan yeni bir anahtar dene.");
