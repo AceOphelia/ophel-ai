@@ -97,7 +97,7 @@ nav button[aria-selected=true]{background:var(--moon);color:#0b1a24;border-color
     <button id="inst" type="button">⬇ Uygulama olarak yükle</button>
   </div>
   <div class="wrap"><nav id="tabs" role="tablist">
-    <button role="tab" data-v="sohbet" aria-selected="true">Koçla konuş</button>
+    <button role="tab" data-v="sohbet" aria-selected="true">Ophelia ile konuş</button>
     <button role="tab" data-v="oda" aria-selected="false">Çalışma odası</button>
     <button role="tab" data-v="pratik" aria-selected="false">Soru üret</button>
     <button role="tab" data-v="taktik" aria-selected="false">Taktikler</button>
@@ -160,6 +160,8 @@ main{padding-bottom:48px}
 #prev button{min-height:36px;border:0;background:var(--grid);border-radius:8px;padding:4px 10px}
 .seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button{border:0;background:transparent;min-height:40px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--mut)}
+#send .ar{display:none}
+@media(max-width:760px){#send .ar{display:inline}}
 .seg button[aria-pressed=true]{background:var(--red);color:#fff}
 .drop{outline:3px dashed var(--red)!important}
 aside h3{font-size:17px;margin-bottom:8px}
@@ -179,19 +181,19 @@ aside h3{font-size:17px;margin-bottom:8px}
         <textarea id="q" placeholder="Sorunu yaz ya da fotoğrafını ekle. Örn: Bu soruda neden B çıkıyor?" aria-label="Mesaj"></textarea>
         <div class="crow">
           <input type="file" id="file" accept="image/*" hidden>
-          <button class="btn ghost" id="pick" type="button">📷 Fotoğraf</button>
+          <button class="btn ghost" id="pick" type="button" aria-label="Fotoğraf ekle">📷<span class="t"> Fotoğraf</span></button>
           <select id="ders" aria-label="Ders">
             <option>Ders seçilmedi</option><option>Matematik</option><option>Geometri</option><option>Fizik</option><option>Kimya</option><option>Biyoloji</option><option>Türkçe</option><option>Diğer</option>
           </select>
           <div class="seg" role="group" aria-label="Yanıt türü">
-            <button type="button" data-m="tam" aria-pressed="true">Tam çözüm</button>
-            <button type="button" data-m="ipucu" aria-pressed="false">Sadece ipucu</button>
+            <button type="button" data-m="tam" aria-pressed="true">Çözüm</button>
+            <button type="button" data-m="ipucu" aria-pressed="false">İpucu</button>
           </div>
           <span class="sp"></span>
-          <button class="btn" id="send" type="button">Gönder</button>
+          <button class="btn" id="send" type="button" aria-label="Gönder"><span class="t">Gönder</span><span class="ar" aria-hidden="true">➤</span></button>
         </div>
       </div>
-      <p class="note">Fotoğrafı sürükleyip bırakabilir ya da yapıştırabilirsin (Ctrl+V). Telefonda "Fotoğraf"a basınca kamerayı da seçebilirsin. Koç da hata yapabilir: önemli cevapları cevap anahtarıyla karşılaştır.</p>
+      <p class="note">Fotoğrafı sürükleyip bırakabilir ya da yapıştırabilirsin (Ctrl+V). Telefonda "Fotoğraf"a basınca kamerayı da seçebilirsin. Ophelia da hata yapabilir: önemli cevapları cevap anahtarıyla karşılaştır.</p>
     </div>
     <aside>
       <h3>Hızlı başla</h3>
@@ -429,13 +431,76 @@ aside h3{font-size:17px;margin-bottom:8px}
     </div>
     <div class="box">
       <h3>Gizlilik</h3>
-      <p class="note" style="font-size:15px">Ücretsiz Gemini katmanında gönderdiğin sorular Google tarafından ürünlerini geliştirmek için kullanılabilir. Bu yüzden koça kimlik numarası, adres, telefon gibi kişisel bilgiler yazma. ophel.ai'nin kendisi hiçbir sunucuya veri kaydetmez; her şey bu cihazdadır.</p>
+      <p class="note" style="font-size:15px">Ücretsiz Gemini katmanında gönderdiğin sorular Google tarafından ürünlerini geliştirmek için kullanılabilir. Bu yüzden Ophelia'ya kimlik numarası, adres, telefon gibi kişisel bilgiler yazma. ophel.ai'nin kendisi hiçbir sunucuya veri kaydetmez; her şey bu cihazdadır.</p>
       <button class="btn ghost" id="wipe" type="button">Bu cihazdaki tüm ophel.ai verilerini sil</button>
       <p class="note" id="wipemsg"></p>
     </div>
   </div>
 </section>
 </main>
+
+<style>
+#tabbar,#sheet,#iosTip{display:none}
+@media(max-width:760px){
+  html{-webkit-text-size-adjust:100%}
+  button,a,input,select,textarea{touch-action:manipulation}
+  body{padding-bottom:0}
+  header{min-height:auto}
+  .top{padding-top:10px}
+  .top h1{font-size:clamp(48px,15vw,64px)}
+  .soz{font-size:18px}
+  #tabs{display:none}
+  #ribbon{font-size:16px;margin-bottom:10px}
+  header .wrap:last-child{height:clamp(110px,22vh,190px)}
+  main.wrap{padding:0 8px;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+  .view{border-radius:20px;padding:16px 12px 20px}
+  .view h2{font-size:30px}
+  #log{max-height:none;overflow:visible;min-height:46vh}
+  .chatbox{gap:10px}
+  aside{order:-1}
+  aside h3{display:none}
+  aside .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px 6px;padding:2px 12px;scrollbar-width:none}
+  aside .chips::-webkit-scrollbar{display:none}
+  aside .chips button{flex:none;white-space:nowrap}
+  .composer{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));z-index:5;backdrop-filter:blur(14px);background:rgba(12,26,24,.92)}
+  .composer textarea{min-height:48px}
+  .crow{gap:6px}
+    #send{flex:none;min-width:52px;padding:10px 14px}
+  #send .t,#pick .t,#ders,.chatbox .note,aside .chips:last-of-type{display:none}
+  #pick{min-width:48px;padding:10px 12px}
+  .crow .sp{display:block}
+  .note{font-size:12px}
+  .msg{max-width:92%}
+  .oda{gap:14px}
+  .form{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .form .btn{grid-column:1/-1}
+  #tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(8,16,14,.84);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-top:1px solid rgba(236,208,138,.22)}
+  #tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;border:0;background:none;color:var(--mut);font:500 11px Lexend,sans-serif;border-radius:12px}
+  #tabbar svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  #tabbar button[aria-selected=true]{color:var(--gold)}
+  #tabbar button[aria-selected=true] svg{filter:drop-shadow(0 0 6px rgba(236,208,138,.5))}
+  #sheet[data-open]{display:block;position:fixed;inset:0;z-index:50}
+  #sheet .bd{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+  #sheet .pn{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));background:rgba(14,28,26,.96);backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:22px;padding:8px;animation:su .22s ease-out}
+  #sheet .pn button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;border:0;background:none;color:var(--ink);font:500 17px Lexend,sans-serif;padding:0 14px;border-radius:14px;text-align:start}
+  #sheet .pn button:active{background:var(--grid)}
+  #sheet .pn .x{justify-content:center;color:var(--gold);font-weight:700;margin-top:4px;border-top:1px solid var(--line);border-radius:0 0 14px 14px}
+  #iosTip[data-open]{display:block;position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:45;background:rgba(14,28,26,.97);border:1px solid var(--gold);border-radius:18px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.5);animation:su .3s ease-out}
+  #iosTip b{color:var(--gold)}
+  #iosTip p{margin:4px 0 0;font-size:15px}
+  #iosTip button{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;background:none;color:var(--mut);font-size:22px}
+}
+@keyframes su{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+</style>
+<nav id="tabbar" aria-label="Bölümler"><button type="button" data-v="sohbet" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Ophelia</span></button><button type="button" data-v="oda" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/></svg><span>Oda</span></button><button type="button" data-v="pratik" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg><span>Soru</span></button><button type="button" data-v="plan" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Plan</span></button><button type="button" data-v="more" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Daha</span></button></nav>
+<div id="sheet" aria-hidden="true"><div class="bd"></div><div class="pn" role="menu">
+  <button type="button" data-go="taktik">💡 Taktikler</button>
+  <button type="button" data-go="cihaz">📲 Cihazına ekle</button>
+  <button type="button" data-go="ayar">⚙️ Ayarlar</button>
+  <button type="button" data-go="clear">🧹 Sohbeti temizle</button>
+  <button type="button" class="x" data-go="close">Kapat</button>
+</div></div>
+<div id="iosTip" role="dialog" aria-label="Ana ekrana ekle"><button type="button" id="iosTipX" aria-label="Kapat">×</button><b>ophel.ai'yi uygulama olarak ekle</b><p>Alttaki <b>Paylaş</b> düğmesine (kare ve yukarı ok) dokun, sonra <b>Ana Ekrana Ekle</b>'yi seç.</p></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
@@ -463,7 +528,7 @@ function md(src){
 }
 function tex(el){try{window.renderMathInElement&&renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false},{left:'$',right:'$',display:false}],throwOnError:false})}catch(e){}}
 
-const KOC=`Sen "ophel.ai"sın: Türkiye'de üniversite sınavına (YKS: TYT ve AYT) hazırlanan öğrencilere yardım eden sabırlı, net ve motive eden bir öğretmen ve koçsun. Matematik, geometri, fizik, kimya, biyoloji, Türkçe ve diğer YKS derslerinde yardım edersin. Her zaman Türkçe yaz.
+const KOC=`Senin adın Ophelia; ophel.ai uygulamasının çalışma koçusun: Türkiye'de üniversite sınavına (YKS: TYT ve AYT) hazırlanan öğrencilere yardım eden sabırlı, net ve motive eden bir öğretmensin. Matematik, geometri, fizik, kimya, biyoloji, Türkçe ve diğer YKS derslerinde yardım edersin. Her zaman Türkçe yaz.
 Biçim: Markdown kullan (### başlık, - madde, 1. numaralı adım, **kalın**). Tüm matematiksel ifadeleri LaTeX ile yaz: satır içi $...$, ayrı satırda $$...$$.
 Bir soru çözerken (yazılı ya da fotoğraflı) şu sırayı izle:
 ### Konu — hangi konu, TYT mi AYT mi
@@ -653,9 +718,17 @@ const qHTML=(t,w)=>'“'+esc(t)+'”<b>— '+esc(w)+'</b>';
 
 /* tabs */
 const VIEWS=['sohbet','oda','pratik','taktik','plan','cihaz','ayar'];
-const show=v=>{document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));if(v==='oda')drawStats()};
+const MORE=['taktik','cihaz','ayar'];
+const show=v=>{document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('#tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v||(b.dataset.v==='more'&&MORE.includes(v))));if(v==='oda')drawStats()};
+const mobile=()=>matchMedia('(max-width:760px)').matches;
+const nearEnd=()=>innerHeight+scrollY>=document.documentElement.scrollHeight-260;
+function toEnd(force){log.scrollTop=log.scrollHeight;if(mobile()&&(force||nearEnd()))scrollTo({top:document.documentElement.scrollHeight,behavior:force?'smooth':'auto'})}
+const sheet=$('#sheet');
+const openSheet=o=>{if(o)sheet.setAttribute('data-open','');else sheet.removeAttribute('data-open')};
+$('#tabbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='more'){openSheet(true);return}show(b.dataset.v);scrollTo({top:b.dataset.v==='sohbet'?document.documentElement.scrollHeight:0});try{history.replaceState(null,'','#'+b.dataset.v)}catch(_){}});
+sheet.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target.classList.contains('bd')){openSheet(false);return}if(!b)return;const g=b.dataset.go;openSheet(false);if(g==='close')return;if(g==='clear'){$('#clear').click();show('sohbet');return}show(g);scrollTo({top:0});try{history.replaceState(null,'','#'+g)}catch(_){}});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.v);try{history.replaceState(null,'','#'+b.dataset.v)}catch(_){location.hash=b.dataset.v}});
-const h0=location.hash.slice(1);if(VIEWS.includes(h0))show(h0);
+const h0=location.hash.slice(1);show(VIEWS.includes(h0)?h0:'sohbet');
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h))show(h)});
 
 /* stats store */
@@ -750,7 +823,7 @@ function renderLog(){
   log.innerHTML='';
   if(!hist.length){log.innerHTML='<div class="empty"><span class="h">Takıldığın bir soru mu var?</span>Fotoğrafını ekle ya da yaz. Konu anlatımı, taktik, deneme analizi, motivasyon… hepsini sorabilirsin.</div>';return}
   hist.forEach(m=>log.appendChild(bubble(m)));
-  log.scrollTop=log.scrollHeight;
+  toEnd(true);
 }
 renderLog();
 
@@ -801,13 +874,13 @@ async function ask(preset){
   hist.push(um);log.querySelector('.empty')?.remove();log.appendChild(bubble(um));
   if(!preset)$('#q').value='';
   img=null;$('#prev').style.display='none';
-  const ad=document.createElement('div');ad.className='msg a';ad.innerHTML='<span class="typing">ophel.ai düşünüyor…</span>';log.appendChild(ad);log.scrollTop=log.scrollHeight;
+  const ad=document.createElement('div');ad.className='msg a';ad.innerHTML='<span class="typing">Ophelia düşünüyor…</span>';log.appendChild(ad);toEnd(true);
   busy=true;$('#send').disabled=true;
   const past=hist.slice(-13,-1).map(m=>({role:m.role,content:(m.hadImg?'[Öğrenci bir soru fotoğrafı gönderdi] ':'')+(m.text||'')}));
   while(past.length&&past[0].role!=='user')past.shift();
   const cur=(ders!=='Ders seçilmedi'?'Ders: '+ders+'\n':'')+(um.hadImg?'Öğrenci soru fotoğrafını ekledi (ekteki görsel).\n':(lastImg?'Konuşmadaki son soru fotoğrafı ekte, gerekirse ona bak.\n':''))+'Öğrencinin mesajı: '+um.text;
   try{
-    const t=await gem({system:KOC+(mode==='ipucu'?IPUCU:''),messages:[...past,{role:'user',content:cur}],images:lastImg?[lastImg]:[],onText:t=>{ad.innerHTML=md(t)}});
+    const t=await gem({system:KOC+(mode==='ipucu'?IPUCU:''),messages:[...past,{role:'user',content:cur}],images:lastImg?[lastImg]:[],onText:t=>{const f=nearEnd();ad.innerHTML=md(t);if(f)toEnd()}});
     const am={role:'assistant',text:t};
     hist.push(am);ad.replaceWith(bubble(am));
     delete um.img;save();
@@ -816,7 +889,7 @@ async function ask(preset){
     p.textContent=e?.message||'Bir sorun oldu, tekrar dener misin?';
     ad.appendChild(p);hist.pop();
   }
-  busy=false;$('#send').disabled=false;log.scrollTop=log.scrollHeight;
+  busy=false;$('#send').disabled=false;toEnd();
 }
 
 /* practice */
@@ -842,7 +915,7 @@ function renderQs(list,s,d){
   $('#qs').innerHTML=list.map((q,i)=>`<article class="qc" data-i="${i}"><div class="n">${i+1}.</div><div class="qt">${md(q.soru||'')}</div>
   <div class="opts">${(q.secenekler||[]).slice(0,5).map((o,j)=>`<button type="button" data-l="${L[j]}"><b>${L[j]})</b> ${md(String(o).replace(/^[A-E][).]\s*/,'')).replace(/^<p>|<\/p>$/g,'')}</button>`).join('')}</div>
   <div class="sol"><b>Doğru cevap: ${esc(String(q.dogru||'').trim().charAt(0))}</b>${md(q.cozum||'')}<p><b>Taktik:</b> ${esc(q.taktik||'')}</p></div>
-  <div class="act"><button type="button" data-a="show">Çözümü göster</button> <button type="button" data-a="koc">Koça sor</button></div></article>`).join('');
+  <div class="act"><button type="button" data-a="show">Çözümü göster</button> <button type="button" data-a="koc">Ophelia'ya sor</button></div></article>`).join('');
   tex($('#qs'));
   $('#qs').onclick=e=>{
     const b=e.target.closest('button');if(!b)return;const c=b.closest('.qc');const q=list[+c.dataset.i];const ok=String(q.dogru||'').trim().charAt(0).toUpperCase();
@@ -866,7 +939,7 @@ const TK=[
  {t:'Kimya',r:0,l:['Mol her şeyin merkezi: n = m / M = N / Nₐ, normal koşullarda gaz için n = V / 22,4.','Tepkime sorularında önce mol oranını yaz, sonra sınırlayıcı bileşeni bul.','Periyodik eğilimler: periyotta soldan sağa atom yarıçapı genelde azalır, iyonlaşma enerjisi genelde artar (istisnalara dikkat).','AYT için denge, asit-baz, elektrokimya ve organik formüllerini ayrı kartlara yaz.','Kökte "yanlıştır" / "kesinlikle doğrudur" ifadesini daire içine al; öncüllü sorularda her öncülü ayrı değerlendir.']},
  {t:'Sınav günü ve deneme',r:1,l:['4 yanlış 1 doğruyu götürür: kör tahmin beklenen netini artırmaz, ama en az bir şıkkı kesin eleyebiliyorsan işaretlemek ortalamada kârlıdır.','Optik formu her testin sonunda kodla, son dakikaya bırakma.','Her denemeden sonra yanlışlarını 4 türe ayır: bilgi eksiği, işlem hatası, dikkat, süre. En çok tekrar eden türü haftanın hedefi yap.','Haftada en az bir deneme, gerçek süreyle ve sınav saatinde çöz.','Aralıklı tekrar: bir konuyu çalıştıktan 1 gün, 1 hafta ve 1 ay sonra kısa soru setiyle tekrar et.']}
 ];
-$('#tk').innerHTML=TK.map((x,i)=>`<article class="${x.r?'r':''}"><h3>${esc(x.t)}</h3><ul>${x.l.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><button type="button" data-i="${i}">Bu konuda koça sor</button></article>`).join('');
+$('#tk').innerHTML=TK.map((x,i)=>`<article class="${x.r?'r':''}"><h3>${esc(x.t)}</h3><ul>${x.l.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><button type="button" data-i="${i}">Bu konuda Ophelia'ya sor</button></article>`).join('');
 $('#tk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ask(TK[b.dataset.i].t+' için en önemli taktikleri örnek bir soru üzerinde göster.')});
 
 /* plan */
@@ -893,12 +966,12 @@ try{const p=localStorage.getItem('oph-plan');if(p){const b=document.createElemen
 
 /* ayarlar */
 function needKey(){
-  show('ayar');$('#keymsg').textContent='Koçu kullanmak için önce ücretsiz Gemini anahtarını buraya gir.';$('#key').focus();
+  show('ayar');$('#keymsg').textContent='Ophelia ile konuşmak için önce ücretsiz Gemini anahtarını buraya gir.';$('#key').focus();
 }
 if(CFG.proxy){$('#keybox').style.display='none';$('#proxybox').style.display='block'}
 $('#ptest').addEventListener('click',async()=>{
   const m=$('#pmsg');m.textContent='Deneniyor… (sayfa adresi: '+location.origin+')';$('#ptest').disabled=true;
-  try{await gem({messages:[{role:'user',content:'Sadece "hazır" yaz.'}]});m.textContent='✓ Bağlantı çalışıyor. Koçla konuşabilirsin.'}
+  try{await gem({messages:[{role:'user',content:'Sadece "hazır" yaz.'}]});m.textContent='✓ Bağlantı çalışıyor. Ophelia ile konuşabilirsin.'}
   catch(e){m.textContent='✗ '+e.message}
   $('#ptest').disabled=false;
 });
@@ -908,7 +981,7 @@ $('#keysave').addEventListener('click',async()=>{
   const k=$('#key').value.trim();const m=$('#keymsg');
   if(!k){LS('oph-key',null);m.textContent='Anahtar silindi.';return}
   LS('oph-key',k);m.textContent='Deneniyor…';$('#keysave').disabled=true;
-  try{await gem({messages:[{role:'user',content:'Sadece "hazır" yaz.'}]});m.textContent='✓ Bağlantı çalışıyor. Koçla konuşmaya başlayabilirsin.';notice('')}
+  try{await gem({messages:[{role:'user',content:'Sadece "hazır" yaz.'}]});m.textContent='✓ Bağlantı çalışıyor. Ophelia ile konuşmaya başlayabilirsin.';notice('')}
   catch(e){m.textContent='✗ '+e.message}
   $('#keysave').disabled=false;
 });
@@ -929,6 +1002,8 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let deferred=null;
+if(ios&&!standalone&&!LS('oph-iostip')){setTimeout(()=>$('#iosTip').setAttribute('data-open',''),3500)}
+$('#iosTipX').addEventListener('click',()=>{$('#iosTip').removeAttribute('data-open');LS('oph-iostip','1')});
 const wn=$('#wnote');
 function setInst(on){[$('#inst'),$('#winst')].forEach(b=>{b.style.display=on?'inline-flex':(b.id==='winst'?'inline-flex':'none');b.disabled=!on})}
 if(standalone){$('#winst').style.display='none';wn.textContent='ophel.ai şu an uygulama olarak açık.'}
