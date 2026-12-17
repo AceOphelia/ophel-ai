@@ -459,6 +459,7 @@ blockquote{margin:8px 0;padding:6px 12px;border-inline-start:3px solid var(--gol
 .dsure.uyar{border-color:#ff6b6b;animation:dsu 1s ease-in-out 3}.dsure.bitti{border-color:#ff6b6b;color:#ff8f8f}
 @keyframes dsu{50%{transform:scale(1.08)}}
 #mic[aria-pressed=true]{background:#d62f2f;color:#fff;border-color:#d62f2f;animation:dsu 1.2s ease-in-out infinite}
+#sesKutu label[hidden]{display:none}
 #sesOto[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
 .msg .act button.konus{border-color:var(--gold)}
 .konuq{margin:6px 0 14px;display:grid;gap:12px}.kz-et{margin:6px 0 -4px;font-weight:700;color:var(--gold);font-size:14px}
@@ -834,10 +835,12 @@ html.kkilit,html.kkilit body{overscroll-behavior:none}
     <div class="box" id="sesKutu">
       <h3>🔊 Sesli anlatım</h3>
       <label class="iz-oto"><input type="checkbox" id="sesOto2"> Ophelia'nın cevaplarını otomatik sesli oku</label>
-      <label>Ses<select id="sesSec"><option value="">Otomatik (Türkçe ses)</option></select></label>
-      <label>Konuşma hızı <b id="sesHizY">1×</b><input type="range" id="sesHiz" min="0.7" max="1.6" step="0.1" value="1"></label>
+      <label>Ses türü<select id="sesTur"><option value="dogal">✨ Ophelia'nın doğal sesi (yapay zeka, kız sesi)</option><option value="cihaz">📱 Cihazın kendi sesi (anında, internetsiz)</option></select></label>
+      <label id="dogalSesL">Doğal ses<select id="dogalSes"><option value="Kore">Kore · net ve güven veren</option><option value="Leda">Leda · genç ve enerjik</option><option value="Aoede">Aoede · rahat ve akıcı</option><option value="Sulafat">Sulafat · sıcak ve yumuşak</option></select></label>
+      <label id="cihazSesL">Cihaz sesi<select id="sesSec"><option value="">Otomatik (Türkçe kadın sesi)</option></select></label>
+      <label>Konuşma hızı <b id="sesHizY">1×</b><input type="range" id="sesHiz" min="0.8" max="1.8" step="0.1" value="1.3"></label>
       <div class="row" style="justify-content:start"><button class="btn ghost" id="sesDene" type="button">Sesi dene</button></div>
-      <p class="note" id="sesNot">Mikrofonla soru sorduğunda cevap her zaman sesli okunur. Ses, cihazının kendi Türkçe sesidir; iPhone'da Ayarlar → Erişilebilirlik → Seslendirilen İçerik → Sesler bölümünden daha doğal bir Türkçe ses indirebilirsin.</p>
+      <p class="note" id="sesNot">Mikrofonla soru sorduğunda cevap her zaman sesli okunur. Doğal ses, Gemini'nin yapay zeka sesidir; ücretsiz kota dolarsa ya da internet yoksa cihazın kendi sesine geçilir. Cihaz sesi için iPhone'da Ayarlar → Erişilebilirlik → Seslendirilen İçerik → Sesler → Türkçe bölümünden "Yelda (Gelişmiş)" sesini indirirsen daha doğal duyulur.</p>
     </div>
     <div class="box">
       <h3>Gizlilik</h3>
@@ -2071,7 +2074,7 @@ $('#mcustom').addEventListener('change',e=>{const v=e.target.value.trim();if(v)L
 let wipeArm=false;
 $('#wipe').addEventListener('click',()=>{
   if(!wipeArm){wipeArm=true;$('#wipe').textContent='Emin misin? Silmek için tekrar bas';$('#wipemsg').textContent='Sohbet geçmişi, istatistikler, plan ve anahtar bu cihazdan silinecek.';return}
-  ['yks-hist','oph-stats','oph-plan','oph-key','oph-model','oph-pre','oph-konu','oph-puan','oph-hedef','oph-gunsoru','oph-ses','oph-seshiz','oph-sesad','oph-optikaktif'].forEach(k=>LS(k,null));
+  ['yks-hist','oph-stats','oph-plan','oph-key','oph-model','oph-pre','oph-konu','oph-puan','oph-hedef','oph-gunsoru','oph-ses','oph-seshiz','oph-sesad','oph-sestur','oph-dogalses','oph-optikaktif'].forEach(k=>LS(k,null));
   location.reload();
 });
 
@@ -2197,7 +2200,7 @@ $('#gsq').addEventListener('click',e=>{const c=e.target.closest('.qc');const was
 hedefCiz();gunSorusu();
 
 /* ================= Sesli anlatım ================= */
-const SES={oto:LS('oph-ses')==='1',hiz:+LS('oph-seshiz')||1,ad:LS('oph-sesad')||''};
+const SES={oto:LS('oph-ses')==='1',hiz:+LS('oph-seshiz')||1.3,ad:LS('oph-sesad')||'',tur:LS('oph-sestur')||'dogal',dogal:LS('oph-dogalses')||'Kore'};
 const sesVar='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
 let sesBtn=null,sesKuyruk=0;
 function latexOku(s){
@@ -2227,29 +2230,83 @@ function sesMetni(t){
   return t;
 }
 function sesParca(t){const P=[];let cur='';for(const c of t.split(/(?<=[.!?:;])\s+/)){if((cur+' '+c).length>220&&cur){P.push(cur);cur=c}else cur=cur?cur+' '+c:c;while(cur.length>260){const i=cur.lastIndexOf(' ',240);P.push(cur.slice(0,i>60?i:240));cur=cur.slice(i>60?i+1:240)}}if(cur)P.push(cur);return P}
-function sesSec(){const V=speechSynthesis.getVoices();return V.find(v=>v.name===SES.ad)||V.find(v=>/^tr/i.test(v.lang)&&/google|yelda|emel|tolga|seda|natural|online/i.test(v.name))||V.find(v=>/^tr/i.test(v.lang))||null}
-function sesDur(){if(!sesVar)return;sesKuyruk++;speechSynthesis.cancel();if(sesBtn){sesBtn.textContent='🔊 Dinle';sesBtn.classList.remove('konus')}sesBtn=null}
-function seslendir(metin,btn){
+const ERKEK=/tolga|ahmet|cem\b|kerem|mehmet|male|erkek/i,KADIN=/emel|yelda|seda|filiz|zeynep|elif|google|female|kadın/i,KALITE=/natural|online|enhanced|premium|gelişmiş|neural/i;
+function sesSec(){const V=speechSynthesis.getVoices();const secili=V.find(v=>v.name===SES.ad);if(secili)return secili;
+  const tr=V.filter(v=>/^tr/i.test(v.lang)&&!ERKEK.test(v.name));
+  return tr.find(v=>KADIN.test(v.name)&&KALITE.test(v.name))||tr.find(v=>KADIN.test(v.name))||tr.find(v=>KALITE.test(v.name))||tr[0]||V.find(v=>/^tr/i.test(v.lang))||null}
+function sesDur(){sesKuyruk++;try{dogalKaynak?.stop()}catch(_){}dogalKaynak=null;if(!sesVar){if(sesBtn){sesBtn.textContent='🔊 Dinle';sesBtn.classList.remove('konus')}sesBtn=null;return}speechSynthesis.cancel();if(sesBtn){sesBtn.textContent='🔊 Dinle';sesBtn.classList.remove('konus')}sesBtn=null}
+function seslendir(metin,btn){if(SES.tur!=='cihaz'&&ready()&&sesBaglam()){dogalOku(metin,btn);return}cihazOku(metin,btn)}
+function cihazOku(metin,btn,parcalar){
   if(!sesVar){notice('Bu tarayıcı sesli okumayı desteklemiyor.');return}
-  sesDur();const no=sesKuyruk;const P=sesParca(sesMetni(metin));if(!P.length)return;
+  sesDur();const no=sesKuyruk;const P=parcalar||sesParca(sesMetni(metin));if(!P.length)return;
   sesBtn=btn||null;if(btn){btn.textContent='⏹ Durdur';btn.classList.add('konus')}
   const v=sesSec();
   P.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang=v?.lang||'tr-TR';try{if(v)u.voice=v}catch(_){}u.rate=SES.hiz;
     if(i===P.length-1)u.onend=u.onerror=()=>{if(no===sesKuyruk&&sesBtn){sesBtn.textContent='🔊 Dinle';sesBtn.classList.remove('konus');sesBtn=null}};
     speechSynthesis.speak(u)});
 }
-function sesKilit(){if(!sesVar)return;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(_){}}   // iPhone: ilk konuşma dokunuşla başlamalı
+function sesKilit(){try{const c=sesBaglam();if(c){const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start()}}catch(_){}
+  if(!sesVar)return;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(_){}}
+/* Doğal ses: Gemini TTS (kız sesi). Hata olursa cihaz sesine geçer. */
+let dogalKaynak=null,dogalHataZ=0;   // actx (ses bağlamı) pomodoro ile ortak
+const TTS_MODELLER=['gemini-3.1-flash-tts-preview','gemini-2.5-flash-preview-tts'];
+function sesBaglam(){try{if(!actx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;actx=new A()}if(actx.state==='suspended')actx.resume();return actx}catch(_){return null}}
+async function ttsParca(metin){
+  const hiz=SES.hiz>=1.55?' Çok hızlı ve akıcı konuş, duraklamaları kısa tut.':SES.hiz>=1.15?' Hızlı ve akıcı konuş, gereksiz duraklama yapma.':SES.hiz<=0.9?' Yavaş ve tane tane konuş.':'';
+  const body={contents:[{role:'user',parts:[{text:`Aşağıdaki metni Türkçe olarak, sıcak, samimi ve net konuşan genç bir kadın öğretmen gibi, doğal bir tonlamayla oku.${hiz} Sadece metni oku, hiçbir şey ekleme:\n\n${metin}`}]}],
+    generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:SES.dogal||'Kore'}}}}};
+  const base=CFG.proxy?CFG.proxy.replace(/\/$/,''):'https://generativelanguage.googleapis.com';
+  const headers={'Content-Type':'application/json'};if(!CFG.proxy)headers['x-goog-api-key']=getKey();
+  let son=null;
+  for(const m of TTS_MODELLER){
+    const ac=new AbortController(),t=setTimeout(()=>ac.abort(),40000);
+    try{const r=await fetch(base+'/v1beta/models/'+m+':generateContent',{method:'POST',headers,body:JSON.stringify(body),signal:ac.signal});clearTimeout(t);
+      const j=await r.json().catch(()=>({}));if(!r.ok){son=new Error(j?.error?.message||('HTTP '+r.status));if(r.status===404||r.status===400)continue;throw son}
+      const part=(j.candidates?.[0]?.content?.parts||[]).find(p=>p.inlineData||p.inline_data);const d=part?.inlineData||part?.inline_data;
+      if(!d?.data)throw new Error('Ses gelmedi');
+      const oran=+(/rate=(\d+)/.exec(d.mimeType||d.mime_type||'')||[])[1]||24000;
+      const bin=atob(d.data),n=bin.length>>1,c=sesBaglam(),buf=c.createBuffer(1,n,oran),ch=buf.getChannelData(0);
+      for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|bin.charCodeAt(2*i+1)<<8;if(v>32767)v-=65536;ch[i]=v/32768}
+      return buf}
+    catch(e){clearTimeout(t);son=e;if(e.name==='AbortError')break;if(!/404|not found|not supported|400/i.test(e.message||''))break}
+  }
+  throw son||new Error('Ses üretilemedi');
+}
+function dogalCal(buf,no){return new Promise(res=>{if(no!==sesKuyruk)return res(false);const c=sesBaglam(),s=c.createBufferSource();s.buffer=buf;s.connect(c.destination);dogalKaynak=s;s.onended=()=>res(no===sesKuyruk);s.start()})}
+async function dogalOku(metin,btn){
+  sesDur();const no=sesKuyruk;const tum=sesMetni(metin);if(!tum)return;
+  // ilk parça kısa olsun ki ses çabuk başlasın, sonrakiler daha uzun
+  const P=[];let kalan=tum;const kes=(t,mx)=>{if(t.length<=mx)return t.length;let i=-1;for(const r of ['. ','! ','? ',': ','; ',', ',' ']){i=t.lastIndexOf(r,mx);if(i>mx*.4)return i+1}return mx};
+  while(kalan){const k=kes(kalan,P.length?700:220);P.push(kalan.slice(0,k).trim());kalan=kalan.slice(k).trim()}
+  sesBtn=btn||null;if(btn){btn.textContent='⏳ Ses hazırlanıyor…';btn.classList.add('konus')}
+  let sonraki=ttsParca(P[0]);
+  for(let i=0;i<P.length;i++){
+    let buf;try{buf=await sonraki}catch(e){
+      if(no!==sesKuyruk)return;
+      if(Date.now()-dogalHataZ>6e4){dogalHataZ=Date.now();$('#sesNot').textContent='Doğal ses şu an kullanılamadı ('+(e.message||'hata')+'); cihazın sesine geçildi. Kota dolduysa biraz sonra tekrar dener.'}
+      cihazOku('',btn,P.slice(i).flatMap(sesParca));return}
+    if(no!==sesKuyruk)return;
+    if(i+1<P.length)sonraki=ttsParca(P[i+1]);sonraki?.catch?.(()=>{});
+    if(btn&&i===0)btn.textContent='⏹ Durdur';
+    if(!await dogalCal(buf,no))return;
+  }
+  if(no===sesKuyruk&&sesBtn){sesBtn.textContent='🔊 Dinle';sesBtn.classList.remove('konus');sesBtn=null}
+}   // iPhone: ilk konuşma dokunuşla başlamalı
 function sesOtoAyarla(v){SES.oto=v;LS('oph-ses',v?'1':'0');$('#sesOto').setAttribute('aria-pressed',v);$('#sesOto').textContent=v?'🔊':'🔇';$('#sesOto').title=v?'Sesli okuma açık':'Cevapları sesli oku';$('#sesOto2').checked=v;if(!v)sesDur()}
 $('#sesOto').onclick=()=>{sesOtoAyarla(!SES.oto);if(SES.oto)sesKilit()};
 $('#sesOto2').onchange=()=>sesOtoAyarla($('#sesOto2').checked);
-$('#sesHiz').value=SES.hiz;$('#sesHizY').textContent=SES.hiz+'×';
+$('#sesHiz').value=SES.hiz;$('#sesHizY').textContent=SES.hiz.toLocaleString('tr-TR')+'×';
 $('#sesHiz').oninput=()=>{SES.hiz=+$('#sesHiz').value;LS('oph-seshiz',String(SES.hiz));$('#sesHizY').textContent=SES.hiz.toLocaleString('tr-TR')+'×'};
 function sesListe(){if(!sesVar)return;const V=speechSynthesis.getVoices();const tr=V.filter(v=>/^tr/i.test(v.lang)),dig=V.filter(v=>!/^tr/i.test(v.lang));
-  $('#sesSec').innerHTML='<option value="">Otomatik (Türkçe ses)</option>'+tr.map(v=>`<option value="${esc(v.name)}">${esc(v.name)} · Türkçe</option>`).join('')+(tr.length?'':'<option disabled>Bu cihazda Türkçe ses bulunamadı</option>')+dig.slice(0,40).map(v=>`<option value="${esc(v.name)}">${esc(v.name)} · ${esc(v.lang)}</option>`).join('');
+  $('#sesSec').innerHTML='<option value="">Otomatik (Türkçe kadın sesi)</option>'+tr.map(v=>`<option value="${esc(v.name)}">${esc(v.name)} · Türkçe</option>`).join('')+(tr.length?'':'<option disabled>Bu cihazda Türkçe ses bulunamadı</option>')+dig.slice(0,40).map(v=>`<option value="${esc(v.name)}">${esc(v.name)} · ${esc(v.lang)}</option>`).join('');
   $('#sesSec').value=SES.ad}
-if(sesVar){sesListe();speechSynthesis.onvoiceschanged=sesListe}else{$('#sesKutu').querySelector('#sesNot').textContent='Bu tarayıcı sesli okumayı desteklemiyor. Chrome, Edge ya da Safari kullan.';$('#sesOto').hidden=true}
+if(sesVar){sesListe();speechSynthesis.onvoiceschanged=sesListe}else{$('#cihazSesL').querySelector('select').disabled=true}
 $('#sesSec').onchange=()=>{SES.ad=$('#sesSec').value;LS('oph-sesad',SES.ad)};
-$('#sesDene').onclick=()=>seslendir('Merhaba, ben Ophelia. Türevin tanımı: $f\'(x)=\\lim_{h\\to 0}\\frac{f(x+h)-f(x)}{h}$. Haydi birlikte çalışalım!',$('#sesDene'));
+function sesTurCiz(){$('#sesTur').value=SES.tur;$('#dogalSes').value=SES.dogal;$('#dogalSesL').hidden=SES.tur==='cihaz';$('#cihazSesL').hidden=SES.tur!=='cihaz'}
+$('#sesTur').onchange=()=>{SES.tur=$('#sesTur').value;LS('oph-sestur',SES.tur);sesTurCiz()};
+$('#dogalSes').onchange=()=>{SES.dogal=$('#dogalSes').value;LS('oph-dogalses',SES.dogal)};
+sesTurCiz();window.ophelSes={secilen:()=>sesVar?sesSec()?.name:null};
+$('#sesDene').onclick=()=>{sesKilit();seslendir('Merhaba, ben Ophelia. Türevin tanımı: $f\'(x)=\\lim_{h\\to 0}\\frac{f(x+h)-f(x)}{h}$. Haydi birlikte çalışalım!',$('#sesDene'))};
 sesOtoAyarla(SES.oto);
 
 /* ================= Sesle soru sorma ================= */
